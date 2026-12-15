@@ -1,4 +1,5 @@
 import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReaderService } from "../../src/analysis/orchestrator.js";
@@ -15,7 +16,7 @@ async function setup(): Promise<{
   service: ReaderService;
   id: string;
 }> {
-  const directory = await mkdtemp(join("/tmp/opencode", "reaforge-service-"));
+  const directory = await mkdtemp(join(tmpdir(), "reaforge-service-"));
   directories.push(directory);
   const config: ReaderConfig = {
     stateDir: join(directory, "state"),

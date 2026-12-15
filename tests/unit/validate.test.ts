@@ -1,4 +1,5 @@
 import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { validateApkPath } from "../../src/analysis/validate.js";
@@ -6,7 +7,7 @@ import { validateApkPath } from "../../src/analysis/validate.js";
 const directories: string[] = [];
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join("/tmp/opencode", "reaforge-validate-"));
+  const directory = await mkdtemp(join(tmpdir(), "reaforge-validate-"));
   directories.push(directory);
   return directory;
 }

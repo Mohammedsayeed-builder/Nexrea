@@ -1,4 +1,5 @@
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { AnalysisStore } from "../../src/analysis/store.js";
@@ -9,7 +10,7 @@ import { record } from "./fixtures.js";
 const directories: string[] = [];
 
 async function temporaryConfig(): Promise<ReaderConfig> {
-  const directory = await mkdtemp(join("/tmp/opencode", "reaforge-store-"));
+  const directory = await mkdtemp(join(tmpdir(), "reaforge-store-"));
   directories.push(directory);
   return {
     stateDir: join(directory, "state"),

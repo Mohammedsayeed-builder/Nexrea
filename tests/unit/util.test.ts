@@ -19,6 +19,7 @@ import {
   uniqueStrings,
 } from "../../src/util/text.js";
 import { writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 describe("hash utilities", () => {
@@ -40,7 +41,7 @@ describe("hash utilities", () => {
   });
 
   it("sizes files and fails for missing paths", async () => {
-    const path = join("/tmp/opencode", `hash-test-${process.pid}.bin`);
+    const path = join(tmpdir(), `hash-test-${process.pid}.bin`);
     await writeFile(path, Buffer.alloc(17));
     try {
       expect(await fileSize(path)).toBe(17);

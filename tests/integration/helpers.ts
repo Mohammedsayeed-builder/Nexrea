@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -8,7 +9,7 @@ import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 
 export const PROJECT_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const FIXTURES_DIR =
-  process.env.REAFORGE_FIXTURES_DIR ?? "/tmp/opencode/apk_reader/fixtures";
+  process.env.REAFORGE_FIXTURES_DIR ?? join(tmpdir(), "opencode", "apk_reader", "fixtures");
 export const API_DEMOS_APK = join(FIXTURES_DIR, "ApiDemos-debug.apk");
 export const API_DEMOS_SHA256 =
   "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686";
@@ -27,7 +28,7 @@ export function assertFixturesPresent(): void {
 }
 
 export async function temporaryDirectory(prefix: string): Promise<string> {
-  return mkdtemp(join("/tmp/opencode", `${prefix}-`));
+  return mkdtemp(join(tmpdir(), `${prefix}-`));
 }
 
 export function serverEnv(options: {
