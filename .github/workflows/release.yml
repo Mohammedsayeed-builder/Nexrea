@@ -19,6 +19,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - run: git diff --exit-code -- dist
       - name: Create source archive
         run: |
           mkdir -p release
