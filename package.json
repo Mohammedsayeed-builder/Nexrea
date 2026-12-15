@@ -1,0 +1,66 @@
+{
+  "name": "reaforge",
+  "version": "1.0.0",
+  "description": "Static, evidence-led APK understanding MCP server built on the upstream REA MCP server, with one-command install and client registration.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "reaforge": "dist/server/reader-main.js",
+    "reaforge-combined": "dist/server/combined-main.js",
+    "reaforge-connect": "scripts/connect.mjs"
+  },
+  "files": [
+    "dist",
+    "scripts",
+    "README.md",
+    "SECURITY.md",
+    "COMPLETION_REPORT.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohammedsayeed-builder/REAforge.git"
+  },
+  "homepage": "https://github.com/Mohammedsayeed-builder/REAforge#readme",
+  "bugs": {
+    "url": "https://github.com/Mohammedsayeed-builder/REAforge/issues"
+  },
+  "keywords": [
+    "mcp",
+    "apk",
+    "android",
+    "reverse-engineering",
+    "static-analysis",
+    "rea",
+    "jadx",
+    "apktool",
+    "opencode",
+    "claude-code",
+    "cursor",
+    "codex",
+    "gemini-cli"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "start": "node dist/server/reader-main.js",
+    "start:combined": "node dist/server/combined-main.js",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "rea-agents": "7.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

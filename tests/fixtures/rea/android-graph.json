@@ -1,0 +1,178 @@
+{
+  "evidence_id": "ev_c8aba01b6c215544b0092805a812bb258b04a8d72cbaad06b254cbf6e87cd81f",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-android-application",
+    "name": "REA Android application workflows",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.android-application-graph",
+  "operation": "project_android_application_graph",
+  "parameters": {
+    "inventory_evidence_ids": [
+      "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5"
+    ]
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "projection_id": "adp_0928dda3cab53c86bbd303dddb3455a778f652ac95cc217d23cace848d6c6b5a",
+    "root_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+    "root_format": "apk",
+    "source_evidence_ids": [
+      "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5"
+    ],
+    "components": {
+      "manifests": [
+        {
+          "path": "AndroidManifest.xml",
+          "artifact_id": "art_abe6be7a8dfcc35dd7e462d1743804c0b42ddfc7c9e46ee0d19a60ee4967a464",
+          "sha256": "2406585f7681f81124e3230a0262a36b7c0f472e90bc9a083850ef3b4e751e88",
+          "format": "file"
+        }
+      ],
+      "resources": [
+        {
+          "path": "resources.arsc",
+          "artifact_id": "art_010dceb68afa5e98f9eaab68a525e2e3444ab08b0da36d29844dc56963ccaa6d",
+          "sha256": "ee217ac830049e18ba5353d60eb260b8dcadc57b29949c7e8044fc5fa1614200",
+          "format": "file"
+        }
+      ],
+      "dex": [
+        {
+          "path": "classes.dex",
+          "artifact_id": "art_2beaac475c9afa7e2993e810b6ce3dd1e8513ee14d4a2438c2214bf3acefc8e0",
+          "sha256": "3ee1ec565a8a0ce1a8d679037e91b98c6e2efcbaa9b0fb96587e94c4092f9dea",
+          "format": "file"
+        },
+        {
+          "path": "classes10.dex",
+          "artifact_id": "art_17f9ec7c0e54eb91797baea6f141d328f5292347d4bfb0aa31fb8e60e473f2bd",
+          "sha256": "db5183e140c3b7189028fbcb7c9ca2b79917fb871d678b22c7893a7e8d7a4087",
+          "format": "file"
+        },
+        {
+          "path": "classes11.dex",
+          "artifact_id": "art_cd231512e0b234584871ede227755b6388017bf48fdb91380dab6d0cb3fc77fa",
+          "sha256": "e42033ed9589df06b3a170c678169cfa20d91394770cade207ccd37de6492455",
+          "format": "file"
+        },
+        {
+          "path": "classes12.dex",
+          "artifact_id": "art_1389215067b7331ca7506a3cc08cc2c2b1f2f214654f283b7d86bfdf21111200",
+          "sha256": "2b6a8d735d4a7f17eb56f0875717027933184c74e7bfd47de7162b2362742d26",
+          "format": "file"
+        },
+        {
+          "path": "classes13.dex",
+          "artifact_id": "art_68d5c0c0b62e9988f59e1b3460f5980e1ca4674d38fabd1c9cf475b34ca3573a",
+          "sha256": "12dcbcfe5016e35ab1f9ca8a68bfdaeaf3c632f6ddac667b69efe96e930886db",
+          "format": "file"
+        },
+        {
+          "path": "classes2.dex",
+          "artifact_id": "art_d061db8aa722d502c86e10394d4c402e8072f4bce85ac37a4adb8316f0f555f0",
+          "sha256": "c759852fcd479c2d248ba020614eb37fd261858c19112a218edf24d592ab2c61",
+          "format": "file"
+        },
+        {
+          "path": "classes3.dex",
+          "artifact_id": "art_84996ce6c95dce9ebdd87a9da6765e04caf7521bff2e2bb287861908396db6c8",
+          "sha256": "b7945aab375eb8d572c4b3c04aa02a6619570ac4c2ac25e5fdb022f7306a34b9",
+          "format": "file"
+        },
+        {
+          "path": "classes4.dex",
+          "artifact_id": "art_079cc5eba877c6054b21953d205ef085e005c393e9e632e77f5c0a8bfeeb16db",
+          "sha256": "cc84ccd18c1ec42f5eef367b58b551a29b120579b8ae943c36edf7dbc48633fd",
+          "format": "file"
+        },
+        {
+          "path": "classes5.dex",
+          "artifact_id": "art_7d4bd1801ad887920cbca233541a84bc1812465f8717fbc9742cb477cf0d36d7",
+          "sha256": "fc18060491d7d597047b267e29f98c9fff1155464e65707acd2a7fa5a22cb7a4",
+          "format": "file"
+        },
+        {
+          "path": "classes6.dex",
+          "artifact_id": "art_638da5590a35bbb5431ee699c03fec840f3e067e19bd0d1ab120f3788b080add",
+          "sha256": "4a91b38b5eabaa2db9e1705e039a6423d701dbad7632a2fd75685aaf16303539",
+          "format": "file"
+        },
+        {
+          "path": "classes7.dex",
+          "artifact_id": "art_5a222ef52f658021923a9a157d8389cd453710046c741e16b1bb18f75237376d",
+          "sha256": "7110df9c41b662acb8f5acc03a940e45fbefd33824162b39880a760ca750f3d0",
+          "format": "file"
+        },
+        {
+          "path": "classes8.dex",
+          "artifact_id": "art_d9c6fe396dc15ea68b1df5e80bc8b4808df05c42f6ad518f8b99fa1bb2973fdc",
+          "sha256": "fa517f46e6c39157bec33e3b6ef33fcbfa76bfe9a2f1744b4152e9fde93b8fca",
+          "format": "file"
+        },
+        {
+          "path": "classes9.dex",
+          "artifact_id": "art_96b75de0a76908514b1e99244d97c44bc102d943a519f748b16e20b2070be4e3",
+          "sha256": "caa28c7dcf09b519f80e2c4d94cc3f5c43616ba79b00749094be2980905bf735",
+          "format": "file"
+        }
+      ],
+      "jvm_classes": [],
+      "native_libraries": [],
+      "javascript": [],
+      "signing": []
+    },
+    "unavailable_components": [],
+    "runtime_families": [
+      "dalvik-art"
+    ],
+    "bridge_candidates": [],
+    "bridge_candidate_coverage": {
+      "status": "complete",
+      "total_candidates": 0,
+      "emitted_candidates": 0,
+      "omitted_candidates": 0
+    },
+    "coverage": {
+      "status": "complete-within-inventory",
+      "inventory_complete": true
+    },
+    "limitations": [
+      "ZIP inventory lists central-directory entries only. Non-entry bytes, including leading bytes before the first entry such as a self-extractor stub, an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences.",
+      "Manifest, resource, signing, and bytecode semantics require a dedicated Android provider; this projection reports exact inventory paths and hashes only.",
+      "Runtime families are inferred from inventory formats and paths; filename suffixes do not establish valid DEX or JVM class bytes.",
+      "Bridge candidates are path-based hypotheses, not decoded JNI declarations or observed runtime calls.",
+      "A bridge basis is inferred from the native path and is repeated for every managed component.",
+      "ZIP inventory cannot see the APK Signing Block, so an empty signing array does not mean the APK is unsigned."
+    ]
+  },
+  "confidence": "inferred",
+  "authority": "analyst-inference",
+  "environment": null,
+  "limitations": [
+    "ZIP inventory lists central-directory entries only. Non-entry bytes, including leading bytes before the first entry such as a self-extractor stub, an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences.",
+    "Manifest, resource, signing, and bytecode semantics require a dedicated Android provider; this projection reports exact inventory paths and hashes only.",
+    "Runtime families are inferred from inventory formats and paths; filename suffixes do not establish valid DEX or JVM class bytes.",
+    "Bridge candidates are path-based hypotheses, not decoded JNI declarations or observed runtime calls.",
+    "A bridge basis is inferred from the native path and is repeated for every managed component.",
+    "ZIP inventory cannot see the APK Signing Block, so an empty signing array does not mean the APK is unsigned."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": [
+    "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5"
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "evidence_id": "ev_b53f57dc5791ad01cd70cfdc8eb8de822548bee0eb5870737365950b6f6c449e",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_6f5e0c33d231f9df18561bd1aa5f6d4e77b150c8b878bd55be6e053def033ff3",
+    "view": {
+      "kind": "summary"
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "kind": "summary",
+    "view": {
+      "kind": "summary"
+    },
+    "parent_evidence_id": "ev_6f5e0c33d231f9df18561bd1aa5f6d4e77b150c8b878bd55be6e053def033ff3",
+    "parent_digest": "6f5e0c33d231f9df18561bd1aa5f6d4e77b150c8b878bd55be6e053def033ff3",
+    "view_digest": "94911409f05eeb12e0ee34627b391d4e6549eccb883d9c248efd79e70a631e00",
+    "artifact": {
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+    },
+    "coverage": {
+      "status": "complete-within-view",
+      "examined": 1,
+      "total": 1,
+      "next_offset": null,
+      "exhausted": true
+    },
+    "limitations": [
+      "Decoding skips smali (--no-src); Java-source recovery belongs to the JADX family",
+      "Other strings tables are not selected by locale; their resource configuration suffixes are preserved without inferring Android runtime matching: \"values-hdpi\", \"values-ldpi\", \"values-mdpi\", \"values-xhdpi\"",
+      "String entries omitted due to unsupported markup or missing names: 8",
+      "String page for default res/values/strings.xml starts at string_offset=0 and returns 5 of 967 valid entries. Continue with string_offset=5 and the same APK digest and locale; string_limit=5 controls each page and max_total_strings=20 controls returned copies. Table coverage describes the entire source table.",
+      "strings reports the first 5 of 967 entries"
+    ],
+    "unknowns": [
+      "Decoded resources are static declarations; they do not establish which strings or components the app uses at runtime."
+    ],
+    "parent_operation": "decode_android_resources",
+    "summary": {
+      "client": {
+        "command": "/tmp/opencode/apk_reader/fixtures/apktool",
+        "command_source": "environment",
+        "apktool_version": "3.0.3"
+      },
+      "target": {
+        "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+        "bytes": 6521217,
+        "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+      },
+      "metadata": {
+        "version_name": "6.0.18",
+        "version_code": "44",
+        "min_sdk_version": "26",
+        "target_sdk_version": "33",
+        "package_name": "io.appium.android.apis"
+      },
+      "locale": null,
+      "locales": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "b+sr+Latn",
+        "be",
+        "bg",
+        "bn",
+        "bs",
+        "ca",
+        "cs",
+        "da",
+        "de",
+        "el",
+        "en-rAU",
+        "en-rCA",
+        "en-rGB",
+        "en-rIN",
+        "en-rXC",
+        "es",
+        "es-rUS",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fr",
+        "fr-rCA",
+        "gl",
+        "gu",
+        "hi",
+        "hr",
+        "hu",
+        "hy",
+        "in",
+        "is",
+        "it",
+        "iw",
+        "ja",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "ky",
+        "lo",
+        "lt",
+        "lv",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "my",
+        "nb",
+        "ne",
+        "nl",
+        "or",
+        "pa",
+        "pl",
+        "pt",
+        "pt-rBR",
+        "pt-rPT",
+        "ro",
+        "ru",
+        "si",
+        "sk",
+        "sl",
+        "sq",
+        "sr",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "th",
+        "tl",
+        "tr",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "zh-rCN",
+        "zh-rHK",
+        "zh-rTW",
+        "zu"
+      ],
+      "decoded_file_count": 983,
+      "coverage": "partial",
+      "manifest": {
+        "code_units": 137713
+      },
+      "primary_strings": {
+        "returned_count": 5
+      },
+      "string_tables": [
+        {
+          "locale": null,
+          "status": "present",
+          "total_count": 967,
+          "unparsed_count": 8,
+          "page": {
+            "offset": 0,
+            "limit": 5,
+            "returned_count": 5,
+            "next_offset": 5
+          },
+          "coverage": "partial",
+          "returned_count": 5
+        }
+      ]
+    }
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Decoding skips smali (--no-src); Java-source recovery belongs to the JADX family",
+    "Other strings tables are not selected by locale; their resource configuration suffixes are preserved without inferring Android runtime matching: \"values-hdpi\", \"values-ldpi\", \"values-mdpi\", \"values-xhdpi\"",
+    "String entries omitted due to unsupported markup or missing names: 8",
+    "String page for default res/values/strings.xml starts at string_offset=0 and returns 5 of 967 valid entries. Continue with string_offset=5 and the same APK digest and locale; string_limit=5 controls each page and max_total_strings=20 controls returned copies. Table coverage describes the entire source table.",
+    "strings reports the first 5 of 967 entries"
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+    }
+  ],
+  "evidence_links": [
+    "ev_6f5e0c33d231f9df18561bd1aa5f6d4e77b150c8b878bd55be6e053def033ff3"
+  ]
+}

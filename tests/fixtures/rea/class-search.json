@@ -1,0 +1,99 @@
+{
+  "evidence_id": "ev_579d17aac82ef8c3f94c54ef32e06527b6404deeaf2e6c58c66b87fe71dd3899",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "jadx",
+    "name": "JADX headless",
+    "version": "0.8.0"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "search_android_classes",
+  "parameters": {
+    "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+    "query": "ApiDemos",
+    "limit": 10
+  },
+  "raw_result": {
+    "server": {
+      "name": "rea-jadx-bridge",
+      "version": "12"
+    },
+    "bridge_sha256": "d13358688f36adae069c0f6c179a6a054db6d7101a7163c9533a3354f21c76a5",
+    "jar_sha256": "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372",
+    "loaded": {
+      "state": "LOADED",
+      "apk_path": "/tmp/rea-android-Mq0fiW/target.apk",
+      "class_count": 2876,
+      "resource_count": 869,
+      "threads": 1,
+      "resources": "full"
+    },
+    "calls": [
+      {
+        "operation": "list_classes",
+        "input": {
+          "query": "ApiDemos",
+          "offset": 0,
+          "limit": 11
+        },
+        "response": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"offset\":0,\"next_offset\":2876,\"limit\":11,\"scope\":\"top_level\",\"total_classes\":2876,\"items_omitted\":2}"
+            }
+          ],
+          "isError": false
+        },
+        "inventory_elided": true
+      }
+    ],
+    "complete_evidence_id": "ev_9c3dd083e16c036323e8c726c15be38be714104b050105bd9895c212997ebe09"
+  },
+  "normalized_result": {
+    "engine": {
+      "name": "jadx-headless-mcp",
+      "version": "0.8.0",
+      "artifact_sha256": "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372",
+      "source_revision": "2b2a560e8035169f75e3c4f1695e773f9c0eebd0",
+      "worker_count": 1,
+      "heap_limit_mib": 1406
+    },
+    "query": "ApiDemos",
+    "total_classes": 2876,
+    "matches": [
+      "io.appium.android.apis.ApiDemos",
+      "io.appium.android.apis.ApiDemosApplication"
+    ],
+    "next_offset": null,
+    "duplicate_names": [],
+    "coverage": "complete"
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Static decompiler observations do not establish runtime behavior; the APK is never executed.",
+    "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+    "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+    "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+    "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": [
+    "ev_9c3dd083e16c036323e8c726c15be38be714104b050105bd9895c212997ebe09"
+  ]
+}

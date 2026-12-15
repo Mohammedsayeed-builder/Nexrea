@@ -1,0 +1,144 @@
+{
+  "evidence_id": "ev_92cd4045aec9d579509d28036c487aae5d60f1f3c6e6de3f17f4fb96dc86fb8a",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_dbfef34e382d2ba59cba08a908ae516f6b470d2da602c316dcb26a493322cb0e",
+    "view": {
+      "kind": "android-references",
+      "facet": "references",
+      "offset": 0,
+      "limit": 50
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "parent_evidence_id": "ev_dbfef34e382d2ba59cba08a908ae516f6b470d2da602c316dcb26a493322cb0e",
+    "parent_digest": "dbfef34e382d2ba59cba08a908ae516f6b470d2da602c316dcb26a493322cb0e",
+    "view_digest": "044613f40eadbfc64eb540f3ec773e7bb0c50f0ce006814c11b29325baf5ae83",
+    "artifact": {
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+    },
+    "coverage": {
+      "status": "page",
+      "examined": 3,
+      "total": 3,
+      "next_offset": null,
+      "exhausted": true
+    },
+    "limitations": [
+      "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+      "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+      "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture.",
+      "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+      "Static decompiler observations do not establish runtime behavior; the APK is never executed."
+    ],
+    "unknowns": [
+      "Static using nodes do not establish runtime calls, reflection or dynamic dispatch."
+    ],
+    "kind": "android-references",
+    "parent_operation": "trace_android_references",
+    "target": {
+      "target_definition": "defined",
+      "class_name": "io.appium.android.apis.ApiDemos",
+      "method_name": null,
+      "overload_index": null,
+      "reported_signature": null,
+      "dex_descriptor": null,
+      "total": 3,
+      "direct_invokes_coverage": {
+        "complete_using_nodes": 0,
+        "partial_using_nodes": 0,
+        "unknown_using_nodes": 3,
+        "recorded_sites": 0
+      },
+      "coverage": "complete",
+      "reference_unit": "using_node"
+    },
+    "facet": "references",
+    "view": {
+      "kind": "android-references",
+      "facet": "references",
+      "offset": 0,
+      "limit": 50
+    },
+    "items": [
+      {
+        "kind": "class",
+        "name": "IncomingMessage",
+        "reported_full_name": "io.appium.android.apis.app.IncomingMessage",
+        "containing_class": "",
+        "top_class": "io.appium.android.apis.app.IncomingMessage",
+        "source_line": null,
+        "dex_offset": null,
+        "direct_invokes_exhaustive": null,
+        "direct_invokes": null,
+        "index": 0
+      },
+      {
+        "kind": "class",
+        "name": "IntentActivityFlags",
+        "reported_full_name": "io.appium.android.apis.app.IntentActivityFlags",
+        "containing_class": "",
+        "top_class": "io.appium.android.apis.app.IntentActivityFlags",
+        "source_line": null,
+        "dex_offset": null,
+        "direct_invokes_exhaustive": null,
+        "direct_invokes": null,
+        "index": 1
+      },
+      {
+        "kind": "class",
+        "name": "StatusBarNotifications",
+        "reported_full_name": "io.appium.android.apis.app.StatusBarNotifications",
+        "containing_class": "",
+        "top_class": "io.appium.android.apis.app.StatusBarNotifications",
+        "source_line": null,
+        "dex_offset": null,
+        "direct_invokes_exhaustive": null,
+        "direct_invokes": null,
+        "index": 2
+      }
+    ],
+    "byte_limited": false
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+    "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+    "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture.",
+    "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+    "Static decompiler observations do not establish runtime behavior; the APK is never executed."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+    }
+  ],
+  "evidence_links": [
+    "ev_dbfef34e382d2ba59cba08a908ae516f6b470d2da602c316dcb26a493322cb0e"
+  ]
+}

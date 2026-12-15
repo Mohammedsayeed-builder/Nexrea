@@ -1,0 +1,171 @@
+#requires -Version 5.1
+<#
+.SYNOPSIS
+  REAforge installer for Windows PowerShell.
+
+.DESCRIPTION
+  Downloads the repository ZIP, installs pinned dependencies, builds the two
+  MCP servers, and creates reaforge.cmd, reaforge-combined.cmd and
+  reaforge-connect.cmd. Analyses in %LOCALAPPDATA%\REAforge\state are separate
+  from the managed code directory and are not touched.
+
+.EXAMPLE
+  irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
+
+.EXAMPLE
+  .\install.ps1 -Client opencode -Combined
+#>
+[CmdletBinding()]
+param(
+  [Alias("Ref")]
+  [string]$Branch = $(if ($env:REAFORGE_REF) { $env:REAFORGE_REF } else { "main" }),
+
+  [Alias("Home")]
+  [string]$InstallDir = $env:REAFORGE_HOME,
+
+  [string]$BinDir = $env:REAFORGE_BIN_DIR,
+  [string]$Client = $env:REAFORGE_CLIENT,
+
+  [string]$Repo = $(if ($env:REAFORGE_REPO) { $env:REAFORGE_REPO } else { "Mohammedsayeed-builder/REAforge" } }),
+  [string]$ZipUrl = $env:REAFORGE_TARBALL,
+
+  [switch]$Combined,
+  [switch]$NoLink,
+  [switch]$KeepDev
+)
+
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+
+function Say([string]$Message) { Write-Host "[REAforge] $Message" }
+function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
+
+if (-not $InstallDir) {
+  $base = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME ".local" }
+  $InstallDir = Join-Path $base "REAforge"
+}
+if (-not $BinDir) { $BinDir = Join-Path $InstallDir "bin" }
+
+$fullInstall = [IO.Path]::GetFullPath($InstallDir)
+$root = [IO.Path]::GetPathRoot($fullInstall)
+if ($fullInstall -eq $root -or $fullInstall.TrimEnd('\', '/') -eq $HOME.TrimEnd('\', '/')) {
+  Stop-Install "refusing unsafe install directory: $fullInstall"
+}
+
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if (-not $nodeCmd) { Stop-Install "Node.js 22+ is required. Install it from https://nodejs.org or winget." }
+$nodePath = $nodeCmd.Source
+$nodeVersion = & $nodePath -p "process.versions.node"
+if ([int]($nodeVersion.Split(".")[0]) -lt 22) {
+  Stop-Install "Node.js 22+ is required; found $nodeVersion at $nodePath."
+}
+
+$npmCmd = Get-Command npm.cmd -ErrorAction SilentlyContinue
+if (-not $npmCmd) { $npmCmd = Get-Command npm -ErrorAction SilentlyContinue }
+if (-not $npmCmd) { Stop-Install "npm was not found. Install Node.js with npm." }
+$npmPath = $npmCmd.Source
+
+Say "Node $nodeVersion; installing $Repo@$Branch"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("reaforge-install-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+try {
+  $zip = Join-Path $tmp "source.zip"
+  $url = if ($ZipUrl) { $ZipUrl } else { "https://codeload.github.com/$Repo/zip/$Branch" }
+  Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+
+  $extract = Join-Path $tmp "extract"
+  Expand-Archive -Path $zip -DestinationPath $extract -Force
+  $src = Get-ChildItem -Path $extract -Directory | Select-Object -First 1
+  if (-not $src) { Stop-Install "the downloaded archive is empty." }
+  if (-not (Test-Path (Join-Path $src.FullName "package.json"))) {
+    Stop-Install "the downloaded archive does not look like REAforge (package.json missing)."
+  }
+  if (-not (Test-Path (Join-Path $src.FullName "package-lock.json"))) {
+    Stop-Install "package-lock.json is missing; refusing an unpinned install."
+  }
+
+  $marker = Join-Path $InstallDir ".reaforge-install"
+  if ((Test-Path $InstallDir) -and -not (Test-Path $marker)) {
+    if (Get-ChildItem -Force $InstallDir | Select-Object -First 1) {
+      Stop-Install "$InstallDir already exists and was not created by this installer. Choose another directory with -InstallDir."
+    }
+  }
+
+  New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+  if (Test-Path $marker) {
+    Get-ChildItem -Force $InstallDir |
+      Where-Object { $_.Name -ne ".reaforge-install" } |
+      Remove-Item -Recurse -Force
+  }
+  Get-ChildItem -Force $src.FullName | Copy-Item -Destination $InstallDir -Recurse -Force
+  Set-Content -Path $marker -Value "REAforge managed install. Re-run scripts/install.ps1 to replace it." -Encoding ASCII
+
+  $pkg = Get-Content (Join-Path $InstallDir "package.json") -Raw | ConvertFrom-Json
+  $version = $pkg.version
+
+  Push-Location $InstallDir
+  try {
+    Say "Installing dependencies (pinned lockfile)"
+    & $npmPath ci --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
+
+    Say "Building"
+    & $npmPath run build
+    if ($LASTEXITCODE -ne 0) { Stop-Install "npm run build failed with exit code $LASTEXITCODE." }
+
+    if (-not (Test-Path (Join-Path $InstallDir "dist\server\reader-main.js"))) {
+      Stop-Install "build did not emit dist\server\reader-main.js."
+    }
+
+    if (-not $KeepDev) {
+      Say "Removing build-only dependencies"
+      & $npmPath prune --omit=dev --no-audit --no-fund | Out-Null
+      if ($LASTEXITCODE -ne 0) { Stop-Install "npm prune failed with exit code $LASTEXITCODE." }
+    }
+  }
+  finally {
+    Pop-Location
+  }
+
+  if (-not $NoLink) {
+    New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
+    $wrappers = @{
+      "reaforge" = "dist\server\reader-main.js"
+      "reaforge-combined" = "dist\server\combined-main.js"
+      "reaforge-connect" = "scripts\connect.mjs"
+    }
+    foreach ($name in $wrappers.Keys) {
+      $target = Join-Path $InstallDir $wrappers[$name]
+      $content = "@echo off`r`n`"$nodePath`" `"$target`" %*`r`n"
+      Set-Content -Path (Join-Path $BinDir "$name.cmd") -Value $content -Encoding ASCII
+    }
+    Say "Commands: $BinDir\reaforge.cmd, reaforge-combined.cmd, reaforge-connect.cmd"
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if (($userPath -split ";") -notcontains $BinDir) {
+      Say "Add to PATH (new terminals): [Environment]::SetEnvironmentVariable('Path', '$BinDir;' + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')"
+    }
+  }
+
+  Say "Installed REAforge $version at $InstallDir"
+
+  if ($Client) {
+    $connect = Join-Path $BinDir "reaforge-connect.cmd"
+    if (-not (Test-Path $connect)) { Stop-Install "cannot register $Client because -NoLink was used." }
+    $arguments = @("install", $Client)
+    if ($Combined) {
+      $env:REAFORGE_COMBINED = "1"
+      $arguments += "--combined"
+    }
+    & $connect @arguments
+    if ($LASTEXITCODE -ne 0) { Stop-Install "client registration failed with exit code $LASTEXITCODE." }
+  }
+  else {
+    $mode = if ($Combined) { "combined (302 tools)" } else { "reader-only (17 tools)" }
+    Say "Mode for registration: $mode"
+    Say "Next: reaforge-connect doctor"
+    Say "      reaforge-connect install opencode    # or claude, cursor, codex, gemini, vscode, windsurf"
+  }
+}
+finally {
+  Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+}

@@ -1,0 +1,123 @@
+{
+  "evidence_id": "ev_9d4de3753b6b0dc226e021a98e1bb568a238b71ab62f64850707e960fba17bbc",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5",
+    "view": {
+      "kind": "summary"
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "kind": "summary",
+    "view": {
+      "kind": "summary"
+    },
+    "parent_evidence_id": "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5",
+    "parent_digest": "d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5",
+    "view_digest": "a4089ac802d166950caf84d2cede9f2a62896619432f513c236888ce0de7fc2d",
+    "artifact": {
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+    },
+    "coverage": {
+      "status": "complete-within-view",
+      "examined": 2571,
+      "total": 2571,
+      "next_offset": null,
+      "exhausted": true
+    },
+    "limitations": [
+      "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+      "ZIP inventory lists central-directory entries only. Non-entry bytes, including leading bytes before the first entry such as a self-extractor stub, an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences."
+    ],
+    "unknowns": [
+      "Inventory does not establish application runtime behavior or complete format-specific analysis."
+    ],
+    "parent_operation": "inspect_artifact",
+    "summary": {
+      "source_coverage": {
+        "scope": "container-entries",
+        "status": "complete"
+      },
+      "manifest": {
+        "manifest_id": "agm_1793511df2d6ec9f3d7def4a9f03ff7fc69eb20b709e6a7287227f5199e5fec4",
+        "root_artifact_id": "art_4a863adaad46c51cc6b8f29051cb82116d7c0b47f005068450ae03e66aa6a226",
+        "root_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+        "root_format": "apk",
+        "graph_sha256": "3a0ef93858db77f80e195b78ac181fcd4c56a3ca16292aabdbdb4c525b9e47b8",
+        "node_count": 832,
+        "occurrence_count": 870,
+        "edge_count": 869
+      },
+      "available_counts": {
+        "nodes": 832,
+        "occurrences": 870,
+        "edges": 869,
+        "integrity_contradictions": 0
+      },
+      "observed_entry_kind_counts": {
+        "file": 870,
+        "directory": 0,
+        "symlink": 0,
+        "slice": 0
+      },
+      "source_complete": true,
+      "inventory_evidence_ids": [
+        "ev_1f47547de3c0d5cde02275e9a32ade9224361cc8505e1c428a2ecfb1d97345d0"
+      ],
+      "inspection": {
+        "coverage": {
+          "status": "complete-within-substeps",
+          "substeps_completed": 1,
+          "observations_retained": 1,
+          "observations_omitted": 0,
+          "hypotheses_retained": 0,
+          "hypotheses_omitted": 0,
+          "unexplored_branches_retained": 0,
+          "unexplored_branches_omitted": 0,
+          "next_probes_retained": 0,
+          "next_probes_omitted": 0
+        },
+        "unexplored_branches": []
+      },
+      "limitation_count": 2
+    }
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+    "ZIP inventory lists central-directory entries only. Non-entry bytes, including leading bytes before the first entry such as a self-extractor stub, an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+    }
+  ],
+  "evidence_links": [
+    "ev_d8c82fda5f4933447631680e33a05be919ba747e9f8de41cf07529a23fcb9ef5"
+  ]
+}

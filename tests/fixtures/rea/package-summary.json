@@ -1,0 +1,149 @@
+{
+  "evidence_id": "ev_b9700f99971d327b55465eee10a6945a46457a43b51abb2c13fd8ed1cbf217ce",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_a993abea6e747dc98ff7954de8d15d30cb85311f0965acc6319cd4f41a0a2697",
+    "view": {
+      "kind": "summary"
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "kind": "summary",
+    "view": {
+      "kind": "summary"
+    },
+    "parent_evidence_id": "ev_a993abea6e747dc98ff7954de8d15d30cb85311f0965acc6319cd4f41a0a2697",
+    "parent_digest": "a993abea6e747dc98ff7954de8d15d30cb85311f0965acc6319cd4f41a0a2697",
+    "view_digest": "a0306768120b7889f54a8d8804f2d7f23d879ea1c9f5892b9f34b9e59cfad9c7",
+    "artifact": {
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+    },
+    "coverage": {
+      "status": "complete-within-view",
+      "examined": 1,
+      "total": 1,
+      "next_offset": null,
+      "exhausted": true
+    },
+    "limitations": [
+      "Static decompiler observations do not establish runtime behavior; the APK is never executed.",
+      "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+      "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+      "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+      "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture."
+    ],
+    "unknowns": [
+      "APK signatures were not verified; package declarations do not establish authenticity or runtime behavior."
+    ],
+    "parent_operation": "inspect_android_package",
+    "summary": {
+      "engine": {
+        "name": "jadx-headless-mcp",
+        "version": "0.8.0",
+        "artifact_sha256": "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372",
+        "source_revision": "2b2a560e8035169f75e3c4f1695e773f9c0eebd0",
+        "worker_count": 1,
+        "heap_limit_mib": 1406
+      },
+      "package_name": "io.appium.android.apis",
+      "version_name": "6.0.18",
+      "version_code": "44",
+      "min_sdk": "26",
+      "target_sdk": "33",
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.VIBRATE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.INTERNET",
+        "android.permission.SET_WALLPAPER",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SEND_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.NFC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "io.appium.android.apis.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "manifest": {
+        "status": "complete",
+        "reported_total_bytes": null,
+        "text_code_units": 152519,
+        "text_included": false
+      },
+      "components": {
+        "status": "complete",
+        "limitations": [
+          "59 component declaration(s) set android:enabled to a nonliteral boolean; the declared enabled state is unknown."
+        ],
+        "matching_components": 355,
+        "by_kind": {
+          "activity": 331,
+          "activity-alias": 2,
+          "service": 11,
+          "receiver": 7,
+          "provider": 4
+        },
+        "exported_declarations": {
+          "true": 336,
+          "false": 4,
+          "unknown": 15
+        },
+        "exported_defaults": {
+          "true": 327,
+          "false": 28,
+          "unknown": 0
+        },
+        "declaration_coverage": {
+          "complete": 355,
+          "partial": 0
+        }
+      },
+      "class_count": 2876,
+      "resource_count": 869,
+      "signature_verification": "not_performed"
+    }
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Static decompiler observations do not establish runtime behavior; the APK is never executed.",
+    "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+    "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+    "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+    "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+    }
+  ],
+  "evidence_links": [
+    "ev_a993abea6e747dc98ff7954de8d15d30cb85311f0965acc6319cd4f41a0a2697"
+  ]
+}

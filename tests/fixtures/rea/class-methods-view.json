@@ -1,0 +1,155 @@
+{
+  "evidence_id": "ev_d8e9358f93cf4cfdc7496fb9f9f30b1dd00e021bc09c7ba50cccb1774daf245e",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "selection": null,
+      "format": "apk",
+      "architecture": null
+    },
+    "name": "ApiDemos-debug.apk",
+    "local_path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_5e4bd18d6fb1f4b1b22c5e9470e19f9c50b46f065a8c6cf26098086b1d6617a7",
+    "view": {
+      "kind": "android-class",
+      "offset": 0,
+      "limit": 50,
+      "facet": "methods"
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "parent_evidence_id": "ev_5e4bd18d6fb1f4b1b22c5e9470e19f9c50b46f065a8c6cf26098086b1d6617a7",
+    "parent_digest": "5e4bd18d6fb1f4b1b22c5e9470e19f9c50b46f065a8c6cf26098086b1d6617a7",
+    "view_digest": "d3fb09c65abbb0d7d8c768d67bab85d7ba67233a2b163337d54a65ed16ca7e48",
+    "artifact": {
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk",
+      "sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686"
+    },
+    "coverage": {
+      "status": "page",
+      "examined": 8,
+      "total": 8,
+      "next_offset": null,
+      "exhausted": true
+    },
+    "limitations": [
+      "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+      "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+      "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture.",
+      "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+      "Static decompiler observations do not establish runtime behavior; the APK is never executed."
+    ],
+    "unknowns": [
+      "Static class and method analysis does not establish runtime behavior or APK authenticity."
+    ],
+    "kind": "android-class",
+    "parent_operation": "inspect_android_class",
+    "view": {
+      "kind": "android-class",
+      "offset": 0,
+      "limit": 50,
+      "facet": "methods"
+    },
+    "class_name": "io.appium.android.apis.ApiDemos",
+    "items": [
+      {
+        "name": "<clinit>",
+        "reported_signature": "<clinit>(): void",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "()V",
+        "index": 0
+      },
+      {
+        "name": "<init>",
+        "reported_signature": "<init>(): void",
+        "overload_index": 0,
+        "is_constructor": true,
+        "dex_descriptor": "()V",
+        "index": 1
+      },
+      {
+        "name": "activityIntent",
+        "reported_signature": "activityIntent(java.lang.String, java.lang.String): android.content.Intent",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;",
+        "index": 2
+      },
+      {
+        "name": "addItem",
+        "reported_signature": "addItem(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>, java.lang.String, android.content.Intent): void",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Ljava/util/List;Ljava/lang/String;Landroid/content/Intent;)V",
+        "index": 3
+      },
+      {
+        "name": "browseIntent",
+        "reported_signature": "browseIntent(java.lang.String): android.content.Intent",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Ljava/lang/String;)Landroid/content/Intent;",
+        "index": 4
+      },
+      {
+        "name": "getData",
+        "reported_signature": "getData(java.lang.String): java.util.List<java.util.Map<java.lang.String, java.lang.Object>>",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Ljava/lang/String;)Ljava/util/List;",
+        "index": 5
+      },
+      {
+        "name": "onCreate",
+        "reported_signature": "onCreate(android.os.Bundle): void",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Landroid/os/Bundle;)V",
+        "index": 6
+      },
+      {
+        "name": "onListItemClick",
+        "reported_signature": "onListItemClick(android.widget.ListView, android.view.View, int, long): void",
+        "overload_index": 0,
+        "is_constructor": false,
+        "dex_descriptor": "(Landroid/widget/ListView;Landroid/view/View;IJ)V",
+        "index": 7
+      }
+    ],
+    "byte_limited": false
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+    "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+    "Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture.",
+    "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+    "Static decompiler observations do not establish runtime behavior; the APK is never executed."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/opencode/apk_reader/fixtures/ApiDemos-debug.apk"
+    }
+  ],
+  "evidence_links": [
+    "ev_5e4bd18d6fb1f4b1b22c5e9470e19f9c50b46f065a8c6cf26098086b1d6617a7"
+  ]
+}
