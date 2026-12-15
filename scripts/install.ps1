@@ -26,7 +26,7 @@ param(
   [string]$BinDir = $env:REAFORGE_BIN_DIR,
   [string]$Client = $env:REAFORGE_CLIENT,
 
-  [string]$Repo = $(if ($env:REAFORGE_REPO) { $env:REAFORGE_REPO } else { "Mohammedsayeed-builder/REAforge" } }),
+  [string]$Repo = $(if ($env:REAFORGE_REPO) { $env:REAFORGE_REPO } else { "Mohammedsayeed-builder/REAforge" }),
   [string]$ZipUrl = $env:REAFORGE_TARBALL,
 
   [switch]$Combined,
@@ -41,6 +41,33 @@ $doBuild = $Build -or ($env:REAFORGE_BUILD -eq "1")
 
 function Say([string]$Message) { Write-Host "[REAforge] $Message" }
 function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
+function Write-Dragon([string]$Message) { Write-Host "  \||/  $Message" -ForegroundColor Cyan }
+
+function Show-TuiBanner {
+  param([string]$Version, [string]$Action, [string]$NpmVersion)
+  Write-Host ""
+  Write-Host @"
+      \||/       REAforge $Version
+      |  @___oo  Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;
+"@ -ForegroundColor Cyan
+  Write-Host ""
+  Write-Host "  Version    $Version" -ForegroundColor Green
+  Write-Host "  Action     $Action" -ForegroundColor White
+  Write-Host "  Source     $Repo@$Branch" -ForegroundColor White
+  Write-Host "  Node       $nodeVersion | npm $NpmVersion" -ForegroundColor White
+  Write-Host "  Install    $InstallDir" -ForegroundColor White
+  if (-not $NoLink) { Write-Host "  Commands   $BinDir" -ForegroundColor White }
+  Write-Host ""
+}
 
 if (-not $InstallDir) {
   $base = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME ".local" }
@@ -66,14 +93,23 @@ $npmCmd = Get-Command npm.cmd -ErrorAction SilentlyContinue
 if (-not $npmCmd) { $npmCmd = Get-Command npm -ErrorAction SilentlyContinue }
 if (-not $npmCmd) { Stop-Install "npm was not found. Install Node.js with npm." }
 $npmPath = $npmCmd.Source
+$npmVersion = (& $npmPath --version 2>$null | Select-Object -First 1)
+if (-not $npmVersion) { $npmVersion = "unknown" }
 
-Say "Node $nodeVersion; installing $Repo@$Branch"
+Write-Host ""
+Write-Host "  \||/  REAforge installer" -ForegroundColor Cyan
+Write-Host "        Created by Mohammed Sayeed" -ForegroundColor Magenta
+Write-Host "  @ $Repo@$Branch" -ForegroundColor DarkGray
+Write-Host ""
+
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("reaforge-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
   $zip = Join-Path $tmp "source.zip"
   $url = if ($ZipUrl) { $ZipUrl } else { "https://codeload.github.com/$Repo/zip/$Branch" }
+  Write-Dragon "Downloading REAforge source"
   Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+  Write-Dragon "OK  source archive downloaded"
 
   $extract = Join-Path $tmp "extract"
   Expand-Archive -Path $zip -DestinationPath $extract -Force
@@ -86,7 +122,12 @@ try {
     Stop-Install "package-lock.json is missing; refusing an unpinned install."
   }
 
+  $pkg = Get-Content (Join-Path $src.FullName "package.json") -Raw | ConvertFrom-Json
+  $version = $pkg.version
   $marker = Join-Path $InstallDir ".reaforge-install"
+  $action = if (Test-Path $marker) { "Update" } else { "Install" }
+  Show-TuiBanner -Version $version -Action $action -NpmVersion $npmVersion
+
   if ((Test-Path $InstallDir) -and -not (Test-Path $marker)) {
     if (Get-ChildItem -Force $InstallDir | Select-Object -First 1) {
       Stop-Install "$InstallDir already exists and was not created by this installer. Choose another directory with -InstallDir."
@@ -102,9 +143,6 @@ try {
   Get-ChildItem -Force $src.FullName | Copy-Item -Destination $InstallDir -Recurse -Force
   Set-Content -Path $marker -Value "REAforge managed install. Re-run scripts/install.ps1 to replace it." -Encoding ASCII
 
-  $pkg = Get-Content (Join-Path $InstallDir "package.json") -Raw | ConvertFrom-Json
-  $version = $pkg.version
-
   Push-Location $InstallDir
   try {
     $haveDist = (-not $doBuild) -and
@@ -113,16 +151,17 @@ try {
 
     if ($haveDist) {
       Say "Using prebuilt dist from the archive"
-      Say "Installing runtime dependencies (production only, pinned lockfile)"
+      Write-Dragon "Installing runtime dependencies (production only)"
       & $npmPath ci --omit=dev --omit=optional --no-audit --no-fund
       if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
+      Write-Dragon "OK  runtime dependencies installed"
     }
     else {
-      Say "Installing dependencies (pinned lockfile)"
+      Write-Dragon "Installing dependencies (pinned lockfile)"
       & $npmPath ci --no-audit --no-fund
       if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
 
-      Say "Building"
+      Write-Dragon "Building"
       & $npmPath run build
       if ($LASTEXITCODE -ne 0) { Stop-Install "npm run build failed with exit code $LASTEXITCODE." }
 
@@ -131,7 +170,7 @@ try {
       }
 
       if (-not $KeepDev) {
-        Say "Removing build-only dependencies"
+        Write-Dragon "Removing build-only dependencies"
         & $npmPath prune --omit=dev --no-audit --no-fund | Out-Null
         if ($LASTEXITCODE -ne 0) { Stop-Install "npm prune failed with exit code $LASTEXITCODE." }
       }
@@ -160,7 +199,11 @@ try {
     }
   }
 
-  Say "Installed REAforge $version at $InstallDir"
+  Write-Host ""
+  Write-Host "  \||/  REAforge $version installed" -ForegroundColor Green
+  Write-Host "        Created by Mohammed Sayeed" -ForegroundColor Magenta
+  Write-Host "  Location  $InstallDir" -ForegroundColor White
+  Write-Host ""
 
   if ($Client) {
     $connect = Join-Path $BinDir "reaforge-connect.cmd"

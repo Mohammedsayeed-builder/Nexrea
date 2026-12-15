@@ -1,16 +1,32 @@
 # Install REAforge
 
-REAforge is a Node.js MCP server. The installer downloads the source, installs
-the pinned dependencies, builds the two servers, and links `reaforge`,
-`reaforge-combined` and `reaforge-connect`.
+REAforge is a Node.js MCP server. The source archive ships a prebuilt `dist/`,
+so the installers download the archive, install **production dependencies
+only**, and link three commands:
+
+| Command | Purpose |
+| --- | --- |
+| `reaforge` | Reader-only MCP server, 17 static tools. |
+| `reaforge-combined` | 285 upstream REA tools + 17 reader tools = 302. |
+| `reaforge-connect` | Register a client, print configs, run diagnostics. |
+
+Set `--build` (POSIX) or `-Build` (PowerShell), or `REAFORGE_BUILD=1`, to
+compile TypeScript from source instead. The exact commands that have been
+executed on this host are listed in
+[INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md).
+
+Both installers show a dragon TUI with **REAforge**, **Created by Mohammed
+Sayeed**, the package version being downloaded, and install progress. The
+POSIX installer animates the dragon status line on interactive terminals; use
+`--no-tui` or `REAFORGE_NO_TUI=1` to disable it.
 
 ## Platform support
 
 | Platform | Installer | Status |
 | --- | --- | --- |
-| Linux x86_64 / arm64 | `scripts/install.sh` | Verified in this workspace (arm64). |
+| Linux x86_64 / arm64 | `scripts/install.sh` | Verified on Debian 13 arm64. |
 | macOS Intel / Apple Silicon | `scripts/install.sh` or Homebrew | Provided; not live-verified here. |
-| Windows 10/11 | `scripts/install.ps1` | Provided; not live-verified here. |
+| Windows 10/11 | `scripts/install.ps1` | Script parsed and installed on Linux `pwsh` 7.7.1; native `cmd.exe` wrappers not executed. |
 | WSL | `scripts/install.sh` | Uses the Linux path. |
 | Android / Termux | Not recommended | JADX is a JVM child process; use a desktop host. |
 
@@ -39,8 +55,10 @@ Options:
 --client NAME    opencode, claude, cursor, codex, gemini, vscode,
                  vscode-editor, windsurf, claude-desktop
 --combined       register the 302-tool server
---no-link        build without creating commands
---keep-dev       keep TypeScript/Vitest dependencies
+--build          rebuild dist from TypeScript instead of using prebuilt dist
+--no-link        install without creating commands
+--no-tui         disable colours and the live dragon status line
+--keep-dev       keep TypeScript/Vitest dependencies after a source build
 ```
 
 Examples:
@@ -48,7 +66,7 @@ Examples:
 ```bash
 # Install a tagged release to a custom prefix
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
-  | bash -s -- --ref v1.0.0 --home "$HOME/tools/reaforge" --bin-dir "$HOME/.local/bin"
+  | bash -s -- --ref v1.0.1 --home "$HOME/tools/reaforge" --bin-dir "$HOME/.local/bin"
 
 # Combined server, OpenCode
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
@@ -57,6 +75,10 @@ curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/mai
 # Offline archive
 REAFORGE_TARBALL=/media/usb/reaforge-src.tar.gz \
   bash scripts/install.sh --home /opt/reaforge
+
+# Force a source build
+curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
+  | bash -s -- --build
 ```
 
 The installer replaces only directories it created (marked with
@@ -75,15 +97,26 @@ irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scrip
 .\install.ps1 -Client opencode -Combined
 ```
 
+Options: `-InstallDir`, `-BinDir`, `-Client`, `-Combined`, `-Build`,
+`-NoLink`, `-KeepDev`, `-Branch`, `-Repo`, `-ZipUrl`.
+
 `-InstallDir` defaults to `%LOCALAPPDATA%\REAforge`; commands go to
-`%LOCALAPPDATA%\REAforge\bin`. Add that directory to PATH when prompted, then
-open a new terminal.
+`%LOCALAPPDATA%\REAforge\bin` as `.cmd` wrappers. Add that directory to PATH
+when prompted, then open a new terminal.
 
 ## Method 3 — git clone
 
 ```bash
 git clone https://github.com/Mohammedsayeed-builder/REAforge.git
 cd REAforge
+npm ci --omit=dev --omit=optional
+node scripts/connect.mjs doctor
+```
+
+`dist/` is committed, so a runtime checkout does not need TypeScript. For
+development, install everything and rebuild:
+
+```bash
 npm ci
 npm run build
 npm link        # optional: adds reaforge / reaforge-combined / reaforge-connect
@@ -99,37 +132,57 @@ node scripts/connect.mjs doctor
 
 ## Method 4 — npm, directly from GitHub
 
-The npm registry package is not published yet. This form works today because
-npm builds the package from the repository (`prepare` runs `tsc`):
+The registry package is `reaforge`; see Method 5. GitHub-spec installs are
+supported but depend on the npm version:
 
 ```bash
-npm install -g github:Mohammedsayeed-builder/REAforge
+# npm 12: git dependencies and install scripts are blocked by default.
+npm install -g --allow-git=all --omit=optional \
+  github:Mohammedsayeed-builder/REAforge
 reaforge-connect doctor
 ```
 
 Pin a tag:
 
 ```bash
-npm install -g github:Mohammedsayeed-builder/REAforge#v1.0.0
+npm install -g --allow-git=all --omit=optional \
+  github:Mohammedsayeed-builder/REAforge#v1.0.1
 ```
 
 One-off without a global install:
 
 ```bash
-npx -y -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor
-npx -y -p github:Mohammedsayeed-builder/REAforge reaforge --help
+npx -y --allow-git=all -p github:Mohammedsayeed-builder/REAforge \
+  reaforge-connect doctor
 ```
 
-After the npm release workflow publishes the package:
+**npm 11 caveat:** npm 11.19 on this host installed the git dependency as a
+symlink into its deleted cache clone, leaving a broken `reaforge-connect`.
+That is an npm 11 behavior; use npm 12, the release archive or the registry
+package. See [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md).
+
+## Method 5 — npm registry
 
 ```bash
 npm install -g reaforge
-npx -y reaforge
+reaforge-connect doctor
+
+# one-off config/diagnostic command
+npx -y -p reaforge reaforge-connect doctor
 ```
 
-## Method 5 — Bun
+The `reaforge` binary is an MCP server, not a normal CLI: running it in a
+terminal waits for JSON-RPC on stdin. Point a client at it, or use
+`reaforge-connect`:
 
-Bun installs the same package and runs the build from source:
+```bash
+reaforge-connect install opencode
+```
+
+If the registry does not yet show version `1.0.1`, use Method 4 or Method 8
+until publication completes.
+
+## Method 6 — Bun
 
 ```bash
 bun add -g github:Mohammedsayeed-builder/REAforge
@@ -139,12 +192,14 @@ reaforge-connect doctor
 Pin a tag:
 
 ```bash
-bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.0
+bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
 ```
 
-After the npm release: `bun add -g reaforge` and `bunx reaforge`.
+Bun prints “Blocked 1 postinstall” for REA's optional `frida` dependency.
+REAforge's static tools do not use Frida; the install and `doctor` still pass.
+After the registry release: `bun add -g reaforge` and `bunx reaforge`.
 
-## Method 6 — pnpm
+## Method 7 — pnpm
 
 ```bash
 pnpm add -g github:Mohammedsayeed-builder/REAforge
@@ -154,12 +209,12 @@ reaforge-connect doctor
 Pin a tag:
 
 ```bash
-pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.0
+pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
 ```
 
-After the npm release: `pnpm add -g reaforge` and `pnpm dlx reaforge`.
+After the registry release: `pnpm add -g reaforge` and `pnpm dlx reaforge`.
 
-## Method 7 — Homebrew (macOS, Linuxbrew)
+## Method 8 — Homebrew (macOS, Linuxbrew)
 
 ```bash
 brew tap Mohammedsayeed-builder/reaforge
@@ -172,21 +227,30 @@ Or in one command:
 brew install Mohammedsayeed-builder/reaforge/reaforge
 ```
 
-The formula installs Node as a dependency, builds from the tagged source
-archive, and links all three commands into Homebrew's `bin`.
+The formula installs Node as a dependency, uses the tagged source archive's
+prebuilt `dist`, installs production dependencies, and links all three
+commands into Homebrew's `bin`. The formula has not been executed here because
+Homebrew is not installed on the verification host; the tagged-archive steps
+it performs are covered by Method 9.
 
-## Method 8 — release archive
+## Method 9 — release archive
 
 Download a release archive from
 [Releases](https://github.com/Mohammedsayeed-builder/REAforge/releases), verify
 its SHA-256, then:
 
 ```bash
-tar -xzf REAforge-v1.0.0.tar.gz
+tar -xzf REAforge-v1.0.1.tar.gz
 cd REAforge-*
+npm ci --omit=dev --omit=optional
+node scripts/connect.mjs doctor
+```
+
+If you want to rebuild instead:
+
+```bash
 npm ci
 npm run build
-node scripts/connect.mjs doctor
 ```
 
 On Windows, use the ZIP produced by the release workflow or the PowerShell
@@ -232,8 +296,14 @@ command or edit the client config.
 # Installer-managed
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash
 
-# npm / Bun / pnpm from git
-npm install -g github:Mohammedsayeed-builder/REAforge
+# npm registry
+npm install -g reaforge@latest
+
+# GitHub spec (npm 12)
+npm install -g --allow-git=all --omit=optional \
+  github:Mohammedsayeed-builder/REAforge
+
+# Bun / pnpm from git
 bun add -g github:Mohammedsayeed-builder/REAforge
 pnpm add -g github:Mohammedsayeed-builder/REAforge
 
@@ -266,9 +336,12 @@ Analyses stay in `~/.local/state/reaforge` until you delete them.
 | Symptom | Fix |
 | --- | --- |
 | `Node.js 22+ is required` | Install Node 22.12+ and retry with the new `node` first on PATH. |
+| `EALLOWGIT` from npm 12 | Add `--allow-git=all`; npm 12 blocks git dependencies by default. |
+| npm 11 leaves a broken `reaforge-connect` symlink | Use npm 12, the release archive or the registry package. |
+| Bun says “Blocked 1 postinstall” | Expected for optional `frida`; static tools do not need it. |
 | `npm ci` fails | Check network/proxy access; Node must include npm. |
 | `reaforge-connect: command not found` | Add `~/.local/bin` (or your chosen `--bin-dir`) to PATH. |
 | Client starts but tools are missing | Restart the client after registration; check its MCP logs. |
 | `REA_PROVIDER_UNAVAILABLE` | Set `REA_JADX_MCP_JAR` in the client's MCP environment, not just your shell. |
 | JADX timeout | Raise `REA_JADX_OPERATION_TIMEOUT_MS` (600000 verified). |
-| `npm install` from git cannot find `tsc` | Ensure dev dependencies are installed; the git form needs them to build. |
+| `npm install` from git cannot find `tsc` | Use the prebuilt `dist`, or install dev dependencies with `npm ci` and `--build`. |

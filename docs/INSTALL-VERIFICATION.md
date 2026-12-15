@@ -1,0 +1,155 @@
+# Install verification matrix
+
+This page records which install commands were actually executed, on which
+host, and what was observed. It is deliberately narrower than the claims in
+the README: a command is only marked **PASS** when it completed, `doctor`
+reported the Node/build/REA checks as `OK`, and the installed server answered
+an MCP `initialize` request with `REAforge 1.0.1`.
+
+## Environment
+
+| Item | Value |
+| --- | --- |
+| Date | 2026-12-15 |
+| Host | Debian 13 (trixie), aarch64, proot/Termux userland |
+| Node | 24.22.1 (some package-manager tests also use the host Node 26.13.1) |
+| npm | 12.2.3 (default); 11.19.1 (bundled with Node 24.22.1) |
+| Bun | 1.4.5 |
+| pnpm | 10.34.10 |
+| PowerShell | 7.7.1 (Linux `pwsh`) |
+| Java | OpenJDK 21.0.13.1 |
+| Package | `reaforge@1.0.1` |
+| Commit | `213e25c` (prebuilt-dist installer) |
+
+The host is ARM64 Linux inside proot, not a native Windows or macOS machine.
+Those platform rows are marked accordingly.
+
+## What “PASS” means
+
+For every passing row the following was run against the installed files:
+
+```bash
+reaforge-connect doctor
+```
+
+and an MCP stdio handshake:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"verify","version":"1"}}}
+```
+
+The expected response includes `"name":"REAforge","version":"1.0.1"` and
+`reaforge` lists 17 tools.
+
+## Matrix
+
+| # | Method | Exact command shape | Result |
+| --- | --- | --- | --- |
+| 1 | POSIX one-line (remote) | `curl -fsSL .../scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR` | PASS |
+| 2 | POSIX re-run / update | same command twice against the same directories | PASS |
+| 3 | POSIX local script | `bash scripts/install.sh --home DIR --bin-dir DIR` | PENDING |
+| 4 | PowerShell | `pwsh -File scripts/install.ps1 -InstallDir DIR -NoLink` | PASS (core install; see caveat) |
+| 5 | PowerShell update + wrappers | re-run without `-NoLink` | PENDING |
+| 6 | npm 12, GitHub spec | `npm install -g --allow-git=all --omit=optional github:...` | PENDING |
+| 7 | npm 11, GitHub spec | `npm install -g github:...` | FAIL (npm 11 symlink bug; documented) |
+| 8 | npx, GitHub spec | `npx -y --allow-git=all -p github:... reaforge-connect doctor` | PENDING |
+| 9 | Bun, GitHub spec | `bun add -g github:...` | PENDING |
+| 10 | pnpm, GitHub spec | `pnpm add -g github:...` | PENDING |
+| 11 | git clone | `git clone` + `npm ci` + `npm run build` | PENDING |
+| 12 | release archive | download + SHA-256 + `npm ci --omit=dev --omit=optional` | PENDING |
+| 13 | npm registry | `npm install -g reaforge` | BLOCKED (npm 2FA) |
+| 14 | npx registry | `npx -y reaforge` | BLOCKED (npm 2FA) |
+| 15 | Bun registry | `bun add -g reaforge` | BLOCKED (npm 2FA) |
+| 16 | pnpm registry | `pnpm add -g reaforge` | BLOCKED (npm 2FA) |
+| 17 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | BLOCKED (no brew) |
+
+## Evidence notes
+
+### 1–2. POSIX one-line installer
+
+`install.sh` selected the prebuilt `dist`, installed 96 production packages
+with `npm ci --omit=dev --omit=optional`, linked the three commands, and
+reported:
+
+```text
+[REAforge] Using prebuilt dist from the archive
+[REAforge] Installing runtime dependencies (production only, pinned lockfile)
+[REAforge] Commands: .../reaforge, reaforge-combined, reaforge-connect
+[REAforge] Installed REAforge 1.0.1 at ...
+EXIT:0
+```
+
+The re-run replaced the marked install directory and produced the same
+`doctor` and `initialize` results.
+
+### 4–5. PowerShell
+
+The script parsed and downloaded the codeload ZIP, selected the prebuilt
+`dist`, installed 96 production packages, and passed `doctor`. The test used
+Linux `pwsh`; the generated `.cmd` wrappers are Windows-only and were not
+executed natively. The update/link run is recorded below.
+
+### 7. npm 11 failure
+
+npm 11 installed the git dependency as a symlink into the deleted npm cache
+temp clone (`lib/node_modules/reaforge -> .../_cacache/tmp/git-clone...`).
+`reaforge-connect` was then a broken symlink. This is an npm 11 behavior, not
+a REAforge build failure. Use npm 12 with `--allow-git=all`, the registry
+package, or the release archive.
+
+## Installer TUI
+
+The POSIX installer was run in a real pseudo-terminal (`script -qec ...`) against
+a local source archive. It exited `0` and the captured terminal output includes:
+
+- the dragon banner and `REAforge installer` intro;
+- `Created by Mohammed Sayeed`;
+- `REAforge 1.0.1` in the dragon banner and `Version 1.0.1` in the info block;
+- `Action Install`, source, Node/npm versions, install and command paths;
+- live dragon status updates from `0s` through `150s` while `npm ci` ran;
+- `REAforge 1.0.1 installed` at the end.
+
+The commands linked by that install were then checked:
+
+```text
+reaforge-connect doctor
+OK    node >= 22: node v24.22.1 ...
+OK    server build: .../dist/server/reader-main.js
+OK    REA dependency: .../node_modules/rea-agents
+initialize -> REAforge 1.0.1
+```
+
+`bash -n scripts/install.sh` and the PowerShell parser both pass. Running the
+POSIX installer with `--no-tui` on redirected output produced zero escape
+bytes. The PowerShell installer's dragon banner was also observed under `pwsh`
+on Linux; see the matrix above for its install result. Native Windows
+`cmd.exe` execution remains unverified.
+
+## Client registration
+
+With `HOME` and the working directory redirected to temporary folders,
+`reaforge-connect install` wrote a `reaforge` entry for all nine supported
+clients:
+
+| Client | File written |
+| --- | --- |
+| OpenCode | `~/.config/opencode/opencode.json` (`mcp.servers`) |
+| Claude Code | `~/.claude.json` via `claude mcp add --scope user` |
+| Cursor | `~/.cursor/mcp.json` |
+| Codex CLI | `~/.codex/config.toml` |
+| Gemini CLI | `~/.gemini/settings.json` |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Claude Desktop | `~/.config/Claude/claude_desktop_config.json` |
+| VS Code / Copilot | `.mcp.json` |
+| VS Code editor-managed | `.vscode/mcp.json` |
+
+All files contained the Node path and the installed `reader-main.js` path.
+No client UI was launched.
+
+## Not verified
+
+- Native Windows `cmd.exe` execution of the generated `.cmd` wrappers.
+- Native macOS execution.
+- Homebrew formula installation (no `brew` on this host).
+- npm registry commands until the 2FA publish completes.
+- A live MCP client session in a GUI; only stdio handshakes and config files.

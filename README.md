@@ -39,8 +39,8 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
 ```
 
-The installer downloads the source, installs the pinned dependencies, builds
-both servers, and links:
+The installer downloads the source archive, uses the prebuilt `dist` shipped
+with it, installs production dependencies only, and links:
 
 | Command | Purpose |
 | --- | --- |
@@ -70,8 +70,8 @@ unchanged; the static-only guarantee applies only to `reaforge_*` tools.
 
 | Method | Command |
 | --- | --- |
-| npm (from GitHub) | `npm install -g github:Mohammedsayeed-builder/REAforge` |
-| npx (one-off) | `npx -y -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
+| npm (from GitHub) | `npm install -g --allow-git=all --omit=optional github:Mohammedsayeed-builder/REAforge` |
+| npx (one-off) | `npx -y --allow-git=all -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
 | Bun | `bun add -g github:Mohammedsayeed-builder/REAforge` |
 | pnpm | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
@@ -137,6 +137,12 @@ curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/mai
 irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
 ```
 
+The installer opens with a dragon TUI that shows **REAforge**, **Created by
+Mohammed Sayeed**, the package version being installed, and live progress while
+dependencies are installed. On an interactive terminal the dragon line
+animates; redirected/CI output stays plain. Use `--no-tui` to disable colours
+and animation.
+
 Installer options (`bash -s -- <options>` for the curl form):
 
 | Option | Default | Meaning |
@@ -144,14 +150,17 @@ Installer options (`bash -s -- <options>` for the curl form):
 | `--home DIR` | `~/.local/share/reaforge` | Managed code directory. |
 | `--bin-dir DIR` | `~/.local/bin` | Where `reaforge*` commands are linked. |
 | `--ref REF` | `main` | Git branch or tag to install. |
-| `--client NAME` | none | Register a client after the build. |
+| `--client NAME` | none | Register a client after installation. |
 | `--combined` | off | Register the 302-tool combined server. |
-| `--no-link` | off | Build without creating commands. |
-| `--keep-dev` | off | Keep TypeScript/Vitest after the build. |
+| `--build` | off | Rebuild `dist` from TypeScript instead of using the prebuilt output. |
+| `--no-link` | off | Install without creating commands. |
+| `--no-tui` | off | Disable the coloured dragon status output. |
+| `--keep-dev` | off | Keep TypeScript/Vitest after a source build. |
 
 Environment equivalents: `REAFORGE_REPO`, `REAFORGE_REF`, `REAFORGE_HOME`,
-`REAFORGE_BIN_DIR`, `REAFORGE_CLIENT`, `REAFORGE_COMBINED`, and
-`REAFORGE_TARBALL` (local archive or URL for offline installs).
+`REAFORGE_BIN_DIR`, `REAFORGE_CLIENT`, `REAFORGE_COMBINED`, `REAFORGE_BUILD=1`,
+`REAFORGE_NO_TUI=1`, and `REAFORGE_TARBALL` (local archive or URL for offline
+installs).
 
 Re-running the installer replaces the managed code directory. Analyses in
 `~/.local/state/reaforge` are separate and are not touched.
