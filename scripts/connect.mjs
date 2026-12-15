@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SERVER_KEY = "reaforge";
@@ -162,6 +162,8 @@ function run(commandName, commandArgs) {
   const result = spawnSync(commandName, commandArgs, {
     stdio: "inherit",
     env: process.env,
+    // Windows client launchers are usually .cmd shims; CreateProcess needs a shell.
+    shell: platform() === "win32",
   });
   if (result.error) fail(`Could not run ${commandName}: ${result.error.message}`);
   if (result.status !== 0) fail(`${commandName} exited with status ${result.status}`);
@@ -198,8 +200,8 @@ function claude() {
     "add",
     "--scope",
     "user",
-    ...envArgs("claude"),
     SERVER_KEY,
+    ...envArgs("claude"),
     "--",
     nodePath,
     serverPath,
@@ -330,6 +332,18 @@ function doctor() {
   if (!core.every((item) => item.ok)) process.exitCode = 1;
 }
 
+function onPath(binary) {
+  const path = process.env.PATH ?? "";
+  const extensions =
+    platform() === "win32"
+      ? (process.env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";").filter(Boolean)
+      : [""];
+  return path
+    .split(delimiter)
+    .filter(Boolean)
+    .some((directory) => extensions.some((extension) => existsSync(join(directory, `${binary}${extension}`))));
+}
+
 async function list() {
   const clients = [
     ["opencode", "OpenCode", "opencode"],
@@ -341,8 +355,8 @@ async function list() {
     ["windsurf", "Windsurf", "windsurf"],
   ];
   for (const [id, label, binary] of clients) {
-    const found = spawnSync("sh", ["-c", `command -v ${binary}`], { stdio: "ignore" });
-    console.log(`${found.status === 0 ? "found " : "  -   "} ${id.padEnd(10)} ${label}`);
+    const found = onPath(binary);
+    console.log(`${found ? "found " : "  -   "} ${id.padEnd(10)} ${label}`);
   }
   console.log(`\nInstall one: reaforge-connect install <client>`);
   console.log(`Print JSON:  reaforge-connect print [opencode|vscode|codex]`);
