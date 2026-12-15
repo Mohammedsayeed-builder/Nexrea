@@ -47,8 +47,8 @@ The expected response includes `"name":"REAforge","version":"1.0.1"` and
 | --- | --- | --- | --- |
 | 1 | POSIX one-line (remote) | `curl -fsSL .../scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR` | PASS |
 | 2 | POSIX re-run / update | same command twice against the same directories | PASS |
-| 3 | POSIX local script | `bash scripts/install.sh --home DIR --bin-dir DIR` | PENDING |
-| 4 | PowerShell | `pwsh -File scripts/install.ps1 -InstallDir DIR -NoLink` | PASS (core install; see caveat) |
+| 3 | POSIX local script | `bash scripts/install.sh --home DIR --bin-dir DIR` with local archive | PASS (PTY; dragon TUI, `EXIT:0`, 17 tools) |
+| 4 | PowerShell | `pwsh -File scripts/install.ps1 -InstallDir DIR -BinDir DIR -NoLink` with local ZIP URL | PASS (dragon TUI, `EXIT:0`, doctor OK, 17 tools; Linux `pwsh`) |
 | 5 | PowerShell update + wrappers | re-run without `-NoLink` | PENDING |
 | 6 | npm 12, GitHub spec | `npm install -g --allow-git=all --omit=optional github:...` | PENDING |
 | 7 | npm 11, GitHub spec | `npm install -g github:...` | FAIL (npm 11 symlink bug; documented) |
@@ -121,9 +121,13 @@ initialize -> REAforge 1.0.1
 
 `bash -n scripts/install.sh` and the PowerShell parser both pass. Running the
 POSIX installer with `--no-tui` on redirected output produced zero escape
-bytes. The PowerShell installer's dragon banner was also observed under `pwsh`
-on Linux; see the matrix above for its install result. Native Windows
-`cmd.exe` execution remains unverified.
+bytes. The PowerShell installer (`pwsh` 7.7.1 on Linux) was also run to
+completion against a local ZIP served over localhost: it printed the dragon
+banner, `Created by Mohammed Sayeed`, `Version 1.0.1`, `Action Install`, the
+staged dragon status, and `REAforge 1.0.1 installed`, exiting `0`. Its
+installed server returned `REAforge 1.0.1` and its doctor reported the Node,
+build and REA dependency checks as `OK`. Native Windows `cmd.exe` execution of
+the `.cmd` wrappers remains unverified.
 
 ## Client registration
 
