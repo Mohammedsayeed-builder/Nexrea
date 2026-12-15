@@ -30,12 +30,14 @@ param(
   [string]$ZipUrl = $env:REAFORGE_TARBALL,
 
   [switch]$Combined,
+  [switch]$Build,
   [switch]$NoLink,
   [switch]$KeepDev
 )
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+$doBuild = $Build -or ($env:REAFORGE_BUILD -eq "1")
 
 function Say([string]$Message) { Write-Host "[REAforge] $Message" }
 function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
@@ -105,22 +107,34 @@ try {
 
   Push-Location $InstallDir
   try {
-    Say "Installing dependencies (pinned lockfile)"
-    & $npmPath ci --no-audit --no-fund
-    if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
+    $haveDist = (-not $doBuild) -and
+      (Test-Path (Join-Path $InstallDir "dist/server/reader-main.js")) -and
+      (Test-Path (Join-Path $InstallDir "dist/server/combined-main.js"))
 
-    Say "Building"
-    & $npmPath run build
-    if ($LASTEXITCODE -ne 0) { Stop-Install "npm run build failed with exit code $LASTEXITCODE." }
-
-    if (-not (Test-Path (Join-Path $InstallDir "dist\server\reader-main.js"))) {
-      Stop-Install "build did not emit dist\server\reader-main.js."
+    if ($haveDist) {
+      Say "Using prebuilt dist from the archive"
+      Say "Installing runtime dependencies (production only, pinned lockfile)"
+      & $npmPath ci --omit=dev --omit=optional --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
     }
+    else {
+      Say "Installing dependencies (pinned lockfile)"
+      & $npmPath ci --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { Stop-Install "npm ci failed with exit code $LASTEXITCODE." }
 
-    if (-not $KeepDev) {
-      Say "Removing build-only dependencies"
-      & $npmPath prune --omit=dev --no-audit --no-fund | Out-Null
-      if ($LASTEXITCODE -ne 0) { Stop-Install "npm prune failed with exit code $LASTEXITCODE." }
+      Say "Building"
+      & $npmPath run build
+      if ($LASTEXITCODE -ne 0) { Stop-Install "npm run build failed with exit code $LASTEXITCODE." }
+
+      if (-not (Test-Path (Join-Path $InstallDir "dist/server/reader-main.js"))) {
+        Stop-Install "build did not emit dist/server/reader-main.js."
+      }
+
+      if (-not $KeepDev) {
+        Say "Removing build-only dependencies"
+        & $npmPath prune --omit=dev --no-audit --no-fund | Out-Null
+        if ($LASTEXITCODE -ne 0) { Stop-Install "npm prune failed with exit code $LASTEXITCODE." }
+      }
     }
   }
   finally {

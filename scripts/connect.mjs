@@ -7,7 +7,7 @@
  * never touches an APK.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -313,7 +313,19 @@ function doctor() {
   const major = Number.parseInt(process.versions.node.split(".")[0] ?? "0", 10);
   add("node >= 22", major >= 22, `node ${process.version} at ${nodePath}`);
   add("server build", existsSync(serverPath), serverPath);
-  add("REA dependency", existsSync(join(home, "node_modules", "rea-agents", "package.json")), join(home, "node_modules", "rea-agents"));
+  const realHome = existsSync(home) ? realpathSync(home) : home;
+  const reaCandidates = [
+    join(home, "node_modules", "rea-agents", "package.json"),
+    join(home, "..", "rea-agents", "package.json"),
+    join(realHome, "node_modules", "rea-agents", "package.json"),
+    join(realHome, "..", "rea-agents", "package.json"),
+  ];
+  const reaPath = reaCandidates.find((candidate) => existsSync(candidate));
+  add(
+    "REA dependency",
+    Boolean(reaPath),
+    reaPath ? join(reaPath, "..") : join(home, "node_modules", "rea-agents"),
+  );
   const jadx = process.env.REA_JADX_MCP_JAR;
   add("JADX jar (REA_JADX_MCP_JAR)", Boolean(jadx && existsSync(jadx)), jadx ?? "not set");
   const apktool = process.env.REA_APKTOOL_COMMAND;

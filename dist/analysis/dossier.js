@@ -46,7 +46,7 @@ export function buildDossier(record) {
         generated_at: new Date().toISOString(),
         generator: {
             name: "REAforge",
-            version: "1.0.0",
+            version: "1.0.1",
             static_only: true,
         },
         analysis_id: record.analysis_id,

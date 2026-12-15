@@ -14,7 +14,7 @@ import { validateApkPath } from "./validate.js";
 import { buildDossier, buildDossierOverview, renderMarkdown } from "./dossier.js";
 import { writeReportFile } from "./report.js";
 export const READER_NAME = "REAforge";
-export const READER_VERSION = "1.0.0";
+export const READER_VERSION = "1.0.1";
 const clamp = (value, fallback, min, max) => {
     if (value === undefined || !Number.isFinite(value))
         return fallback;

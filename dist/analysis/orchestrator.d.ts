@@ -4,7 +4,7 @@ import { ReaMcpClient } from "../rea/client.js";
 import { AnalysisStore } from "./store.js";
 import type { AnalysisRecord, FeatureAnalysis, Finding, ReaderDiagnostic } from "./types.js";
 export declare const READER_NAME = "REAforge";
-export declare const READER_VERSION = "1.0.0";
+export declare const READER_VERSION = "1.0.1";
 export interface ProgressUpdate {
     readonly progress: number;
     readonly total?: number;

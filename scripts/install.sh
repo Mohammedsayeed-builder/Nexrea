@@ -17,6 +17,7 @@ INSTALL_DIR="${REAFORGE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/reaforge}"
 BIN_DIR="${REAFORGE_BIN_DIR:-$HOME/.local/bin}"
 CLIENT="${REAFORGE_CLIENT:-}"
 COMBINED="${REAFORGE_COMBINED:-0}"
+BUILD="${REAFORGE_BUILD:-0}"
 KEEP_DEV=0
 LINK=1
 MARKER=".reaforge-install"
@@ -35,8 +36,9 @@ Options:
   --client NAME     Register a client after install: opencode, claude, cursor,
                     codex, gemini, vscode, vscode-editor, windsurf, claude-desktop
   --combined        Register the combined 302-tool server instead of reader-only
-  --no-link         Build but do not create commands
-  --keep-dev        Keep TypeScript/Vitest dev dependencies after the build
+  --build           Rebuild dist from TypeScript instead of using the prebuilt dist
+  --no-link         Install but do not create commands
+  --keep-dev        Keep TypeScript/Vitest dev dependencies after a source build
   -h, --help        Show this help
 
 Environment:
@@ -46,6 +48,7 @@ Environment:
   REAFORGE_BIN_DIR  Command directory
   REAFORGE_CLIENT   Client to register (same as --client)
   REAFORGE_COMBINED=1
+  REAFORGE_BUILD=1  Same as --build
   REAFORGE_TARBALL  Local tarball or URL instead of GitHub
 EOF
 }
@@ -57,6 +60,7 @@ while [ "$#" -gt 0 ]; do
     --ref) [ -n "${2:-}" ] || fail "--ref needs a branch or tag"; REF="$2"; shift 2 ;;
     --client) [ -n "${2:-}" ] || fail "--client needs a name"; CLIENT="$2"; shift 2 ;;
     --combined) COMBINED=1; shift ;;
+    --build) BUILD=1; shift ;;
     --no-link) LINK=0; shift ;;
     --keep-dev) KEEP_DEV=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -132,17 +136,28 @@ printf 'REAforge managed install. Re-run scripts/install.sh to replace it.\n' > 
 
 PKG_VERSION="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$INSTALL_DIR/package.json" | head -n 1)"
 
-say "Installing dependencies (pinned lockfile)"
-( cd "$INSTALL_DIR" && "$NPM_BIN" ci --no-audit --no-fund )
+HAVE_DIST=0
+if [ "$BUILD" -eq 0 ] && [ -f "$INSTALL_DIR/dist/server/reader-main.js" ] && [ -f "$INSTALL_DIR/dist/server/combined-main.js" ]; then
+  HAVE_DIST=1
+fi
 
-say "Building"
-( cd "$INSTALL_DIR" && "$NPM_BIN" run build )
-[ -f "$INSTALL_DIR/dist/server/reader-main.js" ] || fail "build did not emit dist/server/reader-main.js."
-[ -f "$INSTALL_DIR/dist/server/combined-main.js" ] || fail "build did not emit dist/server/combined-main.js."
+if [ "$HAVE_DIST" -eq 1 ]; then
+  say "Using prebuilt dist from the archive"
+  say "Installing runtime dependencies (production only, pinned lockfile)"
+  ( cd "$INSTALL_DIR" && "$NPM_BIN" ci --omit=dev --omit=optional --no-audit --no-fund )
+else
+  say "Installing dependencies (pinned lockfile)"
+  ( cd "$INSTALL_DIR" && "$NPM_BIN" ci --no-audit --no-fund )
 
-if [ "$KEEP_DEV" -eq 0 ]; then
-  say "Removing build-only dependencies"
-  ( cd "$INSTALL_DIR" && "$NPM_BIN" prune --omit=dev --no-audit --no-fund >/dev/null )
+  say "Building"
+  ( cd "$INSTALL_DIR" && "$NPM_BIN" run build )
+  [ -f "$INSTALL_DIR/dist/server/reader-main.js" ] || fail "build did not emit dist/server/reader-main.js."
+  [ -f "$INSTALL_DIR/dist/server/combined-main.js" ] || fail "build did not emit dist/server/combined-main.js."
+
+  if [ "$KEEP_DEV" -eq 0 ]; then
+    say "Removing build-only dependencies"
+    ( cd "$INSTALL_DIR" && "$NPM_BIN" prune --omit=dev --no-audit --no-fund >/dev/null )
+  fi
 fi
 
 chmod +x "$INSTALL_DIR/dist/server/reader-main.js" "$INSTALL_DIR/dist/server/combined-main.js" "$INSTALL_DIR/scripts/connect.mjs"

@@ -84,7 +84,7 @@ export class ReaMcpClient {
             cwd: this.#config.reaCwd ?? undefined,
             stderr: "inherit",
         });
-        const client = new Client({ name: "REAforge", version: "1.0.0" });
+        const client = new Client({ name: "REAforge", version: "1.0.1" });
         try {
             await client.connect(transport, { timeout: 90_000 });
             const server = client.getServerVersion();
