@@ -23,8 +23,9 @@ jobs:
       - name: Create source archive
         run: |
           mkdir -p release
-          tar -czf "release/REAforge-${GITHUB_REF_NAME}.tar.gz" \
-            --exclude=node_modules --exclude=.git .
+          tar -czf "$RUNNER_TEMP/REAforge-${GITHUB_REF_NAME}.tar.gz" \
+            --exclude=node_modules --exclude=.git --exclude=release .
+          mv "$RUNNER_TEMP/REAforge-${GITHUB_REF_NAME}.tar.gz" release/
           ( cd release && sha256sum "REAforge-${GITHUB_REF_NAME}.tar.gz" > "REAforge-${GITHUB_REF_NAME}.tar.gz.sha256" )
       - uses: softprops/action-gh-release@v2
         with:
