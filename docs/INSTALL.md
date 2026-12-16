@@ -20,6 +20,13 @@ Sayeed**, the package version being downloaded, and install progress. The
 POSIX installer animates the dragon status line on interactive terminals; use
 `--no-tui` or `REAFORGE_NO_TUI=1` to disable it.
 
+After the install finishes, the installer opens an interactive **client setup
+menu**. It shows the dragon banner again, detects installed clients, registers
+the client you choose, and offers to connect another. Use `--no-connect`
+(POSIX) or `-NoConnect` (PowerShell), or `REAFORGE_NO_CONNECT=1`, for
+unattended installs. The menu can be opened later with
+`reaforge-connect menu`.
+
 ## Platform support
 
 | Platform | Installer | Status |
@@ -58,6 +65,7 @@ Options:
 --build          rebuild dist from TypeScript instead of using prebuilt dist
 --no-link        install without creating commands
 --no-tui         disable colours and the live dragon status line
+--no-connect     do not open the interactive client menu after install
 --keep-dev       keep TypeScript/Vitest dependencies after a source build
 ```
 
@@ -98,7 +106,7 @@ irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scrip
 ```
 
 Options: `-InstallDir`, `-BinDir`, `-Client`, `-Combined`, `-Build`,
-`-NoLink`, `-KeepDev`, `-Branch`, `-Repo`, `-ZipUrl`.
+`-NoLink`, `-NoConnect`, `-KeepDev`, `-Branch`, `-Repo`, `-ZipUrl`.
 
 `-InstallDir` defaults to `%LOCALAPPDATA%\REAforge`; commands go to
 `%LOCALAPPDATA%\REAforge\bin` as `.cmd` wrappers. Add that directory to PATH
@@ -161,11 +169,32 @@ symlink into its deleted cache clone, leaving a broken `reaforge-connect`.
 That is an npm 11 behavior; use npm 12, the release archive or the registry
 package. See [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md).
 
+**Post-install menu:** npm 11 runs the package's `postinstall` and shows the
+REAforge client menu. npm 12 blocks install scripts by default, so opt in when
+you want the automatic menu. For a local tarball the policy key is the file
+URL; for the registry package it is the package name:
+
+```bash
+# registry package (once published)
+npm install -g --allow-scripts=reaforge reaforge
+
+# local tarball
+npm install -g --allow-scripts=file:/path/to/reaforge-1.0.1.tgz \
+  /path/to/reaforge-1.0.1.tgz
+```
+
+If scripts stay blocked, run `reaforge-connect menu` after the install. The
+install itself does not depend on the menu.
+
 ## Method 5 — npm registry
 
 ```bash
 npm install -g reaforge
 reaforge-connect doctor
+
+# npm 12: allow the post-install client menu
+npm install -g --allow-scripts=reaforge reaforge
+reaforge-connect menu
 
 # one-off config/diagnostic command
 npx -y -p reaforge reaforge-connect doctor
@@ -197,6 +226,13 @@ bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
 
 Bun prints “Blocked 1 postinstall” for REA's optional `frida` dependency.
 REAforge's static tools do not use Frida; the install and `doctor` still pass.
+Bun also blocks REAforge's own `postinstall` by default, so open the client
+menu explicitly:
+
+```bash
+reaforge-connect menu
+```
+
 After the registry release: `bun add -g reaforge` and `bunx reaforge`.
 
 ## Method 7 — pnpm
@@ -204,9 +240,12 @@ After the registry release: `bun add -g reaforge` and `bunx reaforge`.
 ```bash
 pnpm add -g github:Mohammedsayeed-builder/REAforge
 reaforge-connect doctor
+reaforge-connect menu
 ```
 
-Pin a tag:
+pnpm blocks build scripts by default; the install is still complete, but the
+post-install menu is skipped. `pnpm approve-builds -g` can allow lifecycle
+scripts for future installs. Pin a tag:
 
 ```bash
 pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
@@ -229,9 +268,16 @@ brew install Mohammedsayeed-builder/reaforge/reaforge
 
 The formula installs Node as a dependency, uses the tagged source archive's
 prebuilt `dist`, installs production dependencies, and links all three
-commands into Homebrew's `bin`. The formula has not been executed here because
-Homebrew is not installed on the verification host; the tagged-archive steps
-it performs are covered by Method 9.
+commands into Homebrew's `bin`. Homebrew does not run interactive
+post-install scripts, so connect a client explicitly:
+
+```bash
+reaforge-connect menu
+```
+
+The formula has not been executed here because Homebrew is not installed on
+the verification host; the tagged-archive steps it performs are covered by
+Method 9.
 
 ## Method 9 — release archive
 
@@ -261,6 +307,7 @@ installer.
 ```bash
 reaforge-connect list          # which client CLIs are on PATH
 reaforge-connect doctor        # Node, build, REA dependency, JADX, Apktool, Java
+reaforge-connect menu          # choose a client and connect it
 reaforge-connect print opencode
 reaforge-connect print json
 ```
@@ -337,6 +384,9 @@ Analyses stay in `~/.local/state/reaforge` until you delete them.
 | --- | --- |
 | `Node.js 22+ is required` | Install Node 22.12+ and retry with the new `node` first on PATH. |
 | `EALLOWGIT` from npm 12 | Add `--allow-git=all`; npm 12 blocks git dependencies by default. |
+| npm 12 does not show the client menu | Install scripts are blocked by default. Add `--allow-scripts=reaforge` (registry) or `--allow-scripts=file:/path/to/reaforge-1.0.1.tgz` (tarball), or run `reaforge-connect menu`. |
+| pnpm/Bun skips the client menu | They block lifecycle scripts by default. Run `reaforge-connect menu`; pnpm users can also run `pnpm approve-builds -g`. |
+| Client menu says no interactive terminal | Run `reaforge-connect menu` directly in a terminal, or use `reaforge-connect install <client>`. |
 | npm 11 leaves a broken `reaforge-connect` symlink | Use npm 12, the release archive or the registry package. |
 | Bun says “Blocked 1 postinstall” | Expected for optional `frida`; static tools do not need it. |
 | `npm ci` fails | Check network/proxy access; Node must include npm. |

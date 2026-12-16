@@ -50,6 +50,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "start": "node dist/server/reader-main.js",
     "start:combined": "node dist/server/combined-main.js",
+    "connect": "node scripts/connect.mjs menu",
+    "postinstall": "node scripts/postinstall.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "dependencies": {

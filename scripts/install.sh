@@ -21,6 +21,7 @@ BUILD="${REAFORGE_BUILD:-0}"
 KEEP_DEV=0
 LINK=1
 NO_TUI="${REAFORGE_NO_TUI:-0}"
+NO_CONNECT="${REAFORGE_NO_CONNECT:-0}"
 MARKER=".reaforge-install"
 
 say() { printf '[REAforge] %s\n' "$*"; }
@@ -111,6 +112,7 @@ Options:
   --build           Rebuild dist from TypeScript instead of using the prebuilt dist
   --no-link         Install but do not create commands
   --no-tui          Disable colours and the live dragon status line
+  --no-connect      Do not open the interactive client menu after install
   --keep-dev        Keep TypeScript/Vitest dev dependencies after a source build
   -h, --help        Show this help
 
@@ -123,6 +125,8 @@ Environment:
   REAFORGE_COMBINED=1
   REAFORGE_BUILD=1  Same as --build
   REAFORGE_NO_TUI=1 Same as --no-tui
+  REAFORGE_NO_CONNECT=1
+                    Same as --no-connect
   REAFORGE_TARBALL  Local tarball or URL instead of GitHub
 EOF
 }
@@ -137,6 +141,7 @@ while [ "$#" -gt 0 ]; do
     --build) BUILD=1; shift ;;
     --no-link) LINK=0; shift ;;
     --no-tui) NO_TUI=1; shift ;;
+    --no-connect) NO_CONNECT=1; shift ;;
     --keep-dev) KEEP_DEV=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
@@ -315,6 +320,20 @@ else
   mode="reader-only (17 tools)"
   [ "$COMBINED" = "1" ] && mode="combined (302 tools)"
   note "Mode for registration: $mode"
+  if [ "$LINK" -eq 1 ] && [ "$NO_CONNECT" != "1" ] && [ -z "${CI:-}" ]; then
+    CONNECT="$BIN_DIR/reaforge-connect"
+    if [ -x "$CONNECT" ]; then
+      note "Starting the client setup menu"
+      menu_args=(menu)
+      [ "$COMBINED" = "1" ] && menu_args+=(--combined)
+      if [ "$COMBINED" = "1" ]; then
+        REAFORGE_COMBINED=1 "$CONNECT" "${menu_args[@]}" || true
+      else
+        "$CONNECT" "${menu_args[@]}" || true
+      fi
+    fi
+  fi
   note "Next: reaforge-connect doctor"
-  note "      reaforge-connect install opencode    # or claude, cursor, codex, gemini, vscode, windsurf"
+  note "      reaforge-connect menu             # choose a client and connect it"
+  note "      reaforge-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
 fi

@@ -32,6 +32,7 @@ param(
   [switch]$Combined,
   [switch]$Build,
   [switch]$NoLink,
+  [switch]$NoConnect,
   [switch]$KeepDev
 )
 
@@ -219,8 +220,23 @@ try {
   else {
     $mode = if ($Combined) { "combined (302 tools)" } else { "reader-only (17 tools)" }
     Say "Mode for registration: $mode"
+    $interactive = (-not $NoConnect) -and (-not $env:CI) -and
+      (-not [Console]::IsInputRedirected) -and (-not [Console]::IsOutputRedirected)
+    if ($interactive) {
+      $connect = Join-Path $BinDir "reaforge-connect.cmd"
+      if (Test-Path $connect) {
+        Say "Starting the client setup menu"
+        $menuArgs = @("menu")
+        if ($Combined) { $menuArgs += "--combined" }
+        & $connect @menuArgs
+        if ($LASTEXITCODE -ne 0) {
+          Say "Client setup exited with code $LASTEXITCODE; run reaforge-connect menu to retry."
+        }
+      }
+    }
     Say "Next: reaforge-connect doctor"
-    Say "      reaforge-connect install opencode    # or claude, cursor, codex, gemini, vscode, windsurf"
+    Say "      reaforge-connect menu             # choose a client and connect it"
+    Say "      reaforge-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
   }
 }
 finally {

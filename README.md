@@ -55,6 +55,15 @@ reaforge-connect doctor
 reaforge-connect install opencode     # or claude, cursor, codex, gemini, vscode, windsurf
 ```
 
+The installer also opens an interactive **client setup menu** after it
+finishes. It shows the dragon banner, detects installed clients, registers the
+one you choose, and asks whether to connect another. Use `--no-connect` (or
+`REAFORGE_NO_CONNECT=1`) for unattended installs, or run the menu later:
+
+```bash
+reaforge-connect menu
+```
+
 Install **and** register in one command:
 
 ```bash
@@ -76,6 +85,10 @@ unchanged; the static-only guarantee applies only to `reaforge_*` tools.
 | pnpm | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
 | git | `git clone https://github.com/Mohammedsayeed-builder/REAforge.git` then `npm ci && npm run build` |
+
+After any package-manager install, run `reaforge-connect menu` to choose a
+client if the automatic menu was skipped. npm 12, pnpm and Bun block lifecycle
+scripts by default; the install commands above still install the server.
 
 The `reaforge` npm registry package is not published yet; the GitHub package
 spec installs and builds it today. The included release workflow publishes it

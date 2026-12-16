@@ -97,6 +97,36 @@ temp clone (`lib/node_modules/reaforge -> .../_cacache/tmp/git-clone...`).
 a REAforge build failure. Use npm 12 with `--allow-git=all`, the registry
 package, or the release archive.
 
+## Post-install client menu
+
+`reaforge-connect menu` renders the dragon banner with the installed version and
+`Created by Mohammed Sayeed`, lists detected clients, registers the selected
+client, and offers to connect another. It was run in a real pseudo-terminal
+against an isolated `HOME`:
+
+```text
+\||/  REAforge 1.0.1 client setup
+      Created by Mohammed Sayeed
+...
+Select a client [1-8], j, or q: 3
+[REAforge] Cursor/Grok Build: .../.cursor/mcp.json
+Connect another client? [y/N] n
+Done.
+```
+
+The resulting `~/.cursor/mcp.json` contained the `reaforge` stdio server entry.
+The POSIX and PowerShell installers call this menu automatically after a
+successful install. Both accept a skip flag (`--no-connect` / `-NoConnect`) and
+`REAFORGE_NO_CONNECT=1` for unattended runs.
+
+npm 11 invoked the package's `postinstall` automatically; the menu was visible
+even though npm captures lifecycle stdout because the menu opens `/dev/tty`
+itself. The installed server passed `doctor` and answered `REAforge 1.0.1` with
+17 tools. npm 12 blocks install scripts by default; `--allow-scripts` makes the
+menu run (see the npm rows below). pnpm and Bun block lifecycle scripts by
+default, so their documented flow is install followed by
+`reaforge-connect menu`.
+
 ## Installer TUI
 
 The POSIX installer was run in a real pseudo-terminal (`script -qec ...`) against

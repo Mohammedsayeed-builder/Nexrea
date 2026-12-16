@@ -7,10 +7,11 @@
  * never touches an APK.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, existsSync, openSync, realpathSync } from "node:fs";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 const SERVER_KEY = "reaforge";
@@ -20,8 +21,13 @@ const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((item) => item.startsWith("--")));
 const positional = args.filter((item) => !item.startsWith("--"));
-const command = positional[0] ?? "help";
+const command = positional[0] ?? "menu";
 const target = positional[1] ?? null;
+const SELF = fileURLToPath(import.meta.url);
+const noColor =
+  flags.has("--no-tui") ||
+  process.env.REAFORGE_NO_TUI === "1" ||
+  process.env.NO_COLOR !== undefined;
 
 const home = process.env.REAFORGE_HOME ?? PACKAGE_ROOT;
 const combined =
@@ -264,14 +270,16 @@ async function vscodeEditor() {
   if (backupPath) console.log(`[${DISPLAY}] backup: ${backupPath}`);
 }
 
+function claudeDesktopPath() {
+  return platform() === "darwin"
+    ? join(homedir(), "Library", "Application Support", "Claude", "claude_desktop_config.json")
+    : platform() === "win32"
+      ? join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "Claude", "claude_desktop_config.json")
+      : join(homedir(), ".config", "Claude", "claude_desktop_config.json");
+}
+
 async function claudeDesktop() {
-  const file =
-    platform() === "darwin"
-      ? join(homedir(), "Library", "Application Support", "Claude", "claude_desktop_config.json")
-      : platform() === "win32"
-        ? join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "Claude", "claude_desktop_config.json")
-        : join(homedir(), ".config", "Claude", "claude_desktop_config.json");
-  await writeJsonConfig(file, entry(), "Claude Desktop");
+  await writeJsonConfig(claudeDesktopPath(), entry(), "Claude Desktop");
 }
 
 function printConfig(which) {
@@ -356,28 +364,259 @@ function onPath(binary) {
     .some((directory) => extensions.some((extension) => existsSync(join(directory, `${binary}${extension}`))));
 }
 
+const CLIENTS = [
+  {
+    id: "opencode",
+    label: "OpenCode",
+    binary: "opencode",
+    detect: () => onPath("opencode"),
+  },
+  {
+    id: "claude",
+    label: "Claude Code",
+    binary: "claude",
+    detect: () => onPath("claude"),
+  },
+  {
+    id: "cursor",
+    label: "Cursor / Grok Build",
+    detect: () =>
+      existsSync(
+        project
+          ? join(process.cwd(), ".cursor", "mcp.json")
+          : join(homedir(), ".cursor", "mcp.json"),
+      ),
+  },
+  {
+    id: "codex",
+    label: "Codex CLI",
+    detect: () => onPath("codex") || existsSync(join(homedir(), ".codex")),
+  },
+  {
+    id: "gemini",
+    label: "Gemini CLI",
+    detect: () => onPath("gemini") || existsSync(join(homedir(), ".gemini")),
+  },
+  {
+    id: "vscode",
+    label: "VS Code / Copilot",
+    detect: () =>
+      onPath("code") ||
+      onPath("code-insiders") ||
+      existsSync(join(process.cwd(), ".vscode")),
+  },
+  {
+    id: "windsurf",
+    label: "Windsurf",
+    detect: () =>
+      onPath("windsurf") || existsSync(join(homedir(), ".codeium", "windsurf")),
+  },
+  {
+    id: "claude-desktop",
+    label: "Claude Desktop",
+    detect: () => existsSync(claudeDesktopPath()),
+  },
+];
+
 async function list() {
-  const clients = [
-    ["opencode", "OpenCode", "opencode"],
-    ["claude", "Claude Code", "claude"],
-    ["cursor", "Cursor/Grok Build", "cursor"],
-    ["codex", "Codex CLI", "codex"],
-    ["gemini", "Gemini CLI", "gemini"],
-    ["vscode", "VS Code/Copilot", "code"],
-    ["windsurf", "Windsurf", "windsurf"],
-  ];
-  for (const [id, label, binary] of clients) {
-    const found = onPath(binary);
-    console.log(`${found ? "found " : "  -   "} ${id.padEnd(10)} ${label}`);
+  for (const client of CLIENTS) {
+    const found = client.detect();
+    console.log(`${found ? "found " : "  -   "} ${client.id.padEnd(14)} ${client.label}`);
   }
   console.log(`\nInstall one: reaforge-connect install <client>`);
+  console.log(`Interactive: reaforge-connect menu`);
   console.log(`Print JSON:  reaforge-connect print [opencode|vscode|codex]`);
+}
+
+function tryOpenTty(path, flags) {
+  try {
+    return openSync(path, flags);
+  } catch {
+    return null;
+  }
+}
+
+function openMenuIO() {
+  if (process.stdin.isTTY && process.stdout.isTTY) {
+    return {
+      input: process.stdin,
+      output: process.stdout,
+      stdio: "inherit",
+      close: () => {},
+    };
+  }
+  const windows = platform() === "win32";
+  const inputPath = windows ? "CONIN$" : "/dev/tty";
+  const outputPath = windows ? "CONOUT$" : "/dev/tty";
+  const inputFd = tryOpenTty(inputPath, "r");
+  const outputFd = tryOpenTty(outputPath, "w");
+  if (inputFd === null || outputFd === null) {
+    if (inputFd !== null) closeSync(inputFd);
+    if (outputFd !== null) closeSync(outputFd);
+    return null;
+  }
+  const input = createReadStream(inputPath, { fd: inputFd, autoClose: false });
+  const output = createWriteStream(outputPath, { fd: outputFd, autoClose: false });
+  let closed = false;
+  return {
+    input,
+    output,
+    stdio: [inputFd, outputFd, outputFd],
+    close() {
+      if (closed) return;
+      closed = true;
+      input.destroy();
+      output.destroy();
+      closeSync(inputFd);
+      closeSync(outputFd);
+    },
+  };
+}
+
+const paint = (enabled, code, text) =>
+  enabled ? `\x1b[${code}m${text}\x1b[0m` : text;
+
+function renderMenu(version, color) {
+  const c = (code, text) => paint(color, code, text);
+  const art = `      \\||/       REAforge __VERSION__
+      |  @___oo  Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;
+`.replace("__VERSION__", version);
+  const rows = CLIENTS.map((client, index) => {
+    const status = client.detect() ? c("32", "found") : c("2", "not detected");
+    return `   ${String(index + 1).padStart(2)}. ${client.label.padEnd(20)} ${status}`;
+  });
+  return [
+    "",
+    `  ${c("36", "\\||/")}  ${c("1", "REAforge")} ${c("32", version)} ${c("2", "client setup")}`,
+    `        ${c("35", "Created by Mohammed Sayeed")}`,
+    "",
+    c("36", art),
+    "  Choose a client to register the installed MCP server:",
+    "",
+    ...rows,
+    `    j. ${"Print the JSON configuration".padEnd(20)} ${c("2", "copy/paste")}`,
+    `    q. ${"Skip for now".padEnd(20)}`,
+    "",
+  ].join("\n");
+}
+
+async function ask(rl, prompt, timeoutMs = 0) {
+  try {
+    const options = timeoutMs > 0 ? { signal: AbortSignal.timeout(timeoutMs) } : undefined;
+    return await rl.question(prompt, options);
+  } catch {
+    return null;
+  }
+}
+
+async function menu() {
+  let version = "unknown";
+  try {
+    const pkg = JSON.parse(await readFile(join(PACKAGE_ROOT, "package.json"), "utf8"));
+    if (typeof pkg.version === "string") version = pkg.version;
+  } catch {
+    // The server guard above already reports a missing install.
+  }
+  const io = openMenuIO();
+  if (io === null) {
+    process.stdout.write(renderMenu(version, false));
+    process.stdout.write(
+      "  No interactive terminal is available. Run `reaforge-connect menu` in a terminal to connect a client.\n",
+    );
+    return;
+  }
+  const color =
+    Boolean(io.output.isTTY) &&
+    !noColor &&
+    process.env.NO_COLOR === undefined &&
+    process.env.TERM !== "dumb";
+  const rl = createInterface({ input: io.input, output: io.output, terminal: true });
+  let connectMore = true;
+  try {
+    while (connectMore) {
+      io.output.write(renderMenu(version, color));
+      const answer = await ask(rl, "  Select a client [1-8], j, or q: ", 300_000);
+      if (answer === null) {
+        io.output.write("\n  No selection received; leaving client setup.\n");
+        break;
+      }
+      const choice = answer.trim().toLowerCase();
+      if (choice === "" || choice === "q" || choice === "skip") {
+        io.output.write("  Skipped. Run `reaforge-connect menu` any time.\n");
+        break;
+      }
+      if (choice === "j") {
+        spawnSync(process.execPath, [SELF, "print", "json"], {
+          stdio: io.stdio,
+          env: process.env,
+        });
+        continue;
+      }
+      const numeric = Number.parseInt(choice, 10);
+      const client =
+        CLIENTS.find(
+          (item) => item.id === choice || item.label.toLowerCase() === choice,
+        ) ?? (Number.isInteger(numeric) ? CLIENTS[numeric - 1] : undefined);
+      if (client === undefined) {
+        io.output.write(`  Unknown choice '${answer.trim()}'. Enter 1-8, j, or q.\n\n`);
+        continue;
+      }
+      if (
+        (client.id === "opencode" || client.id === "claude") &&
+        !onPath(client.binary)
+      ) {
+        io.output.write(
+          `  ${client.binary} is not on PATH. Install ${client.label} first, then rerun the menu.\n\n`,
+        );
+        continue;
+      }
+      const result = spawnSync(
+        process.execPath,
+        [
+          SELF,
+          "install",
+          client.id,
+          ...(combined ? ["--combined"] : []),
+          ...(project ? ["--project"] : []),
+        ],
+        { stdio: io.stdio, env: process.env },
+      );
+      if (result.error) {
+        io.output.write(`  Could not start the connector: ${result.error.message}\n\n`);
+        continue;
+      }
+      if (result.status !== 0) {
+        io.output.write(
+          `  ${client.label} was not connected (exit ${result.status ?? "unknown"}).\n\n`,
+        );
+        continue;
+      }
+      const again = await ask(rl, "\n  Connect another client? [y/N] ", 300_000);
+      connectMore = again !== null && /^y(es)?$/iu.test(again.trim());
+      if (!connectMore) {
+        io.output.write("  Done. `reaforge-connect list` shows configured clients.\n");
+      }
+    }
+  } finally {
+    rl.close();
+    io.close();
+  }
 }
 
 function usage() {
   console.log(`REAforge connector
 
 Usage:
+  reaforge-connect menu
   reaforge-connect list
   reaforge-connect install <client> [--project] [--combined]
   reaforge-connect print [opencode|vscode|vscode-editor|codex|json] [--combined]
@@ -398,16 +637,26 @@ Clients:
 Environment:
   REAFORGE_HOME       Install directory (default ~/.local/share/reaforge)
   REAFORGE_COMBINED=1  Use the combined server (302 tools) instead of reader-only (17)
+  REAFORGE_NO_CONNECT=1
+                      Do not open the client menu automatically after install
   REA_JADX_MCP_JAR, REA_APKTOOL_COMMAND, REA_JADX_OPERATION_TIMEOUT_MS
                       Forwarded into the client MCP configuration
 `);
 }
 
-if (!existsSync(serverPath) && command !== "help" && command !== "print" && command !== "doctor") {
+if (flags.has("--help") || flags.has("-h") || command === "help" || command === "-h") {
+  usage();
+  process.exit(0);
+}
+
+if (!existsSync(serverPath) && command !== "print" && command !== "doctor") {
   fail(`Server not found at ${serverPath}. Run: curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash`);
 }
 
 switch (command) {
+  case "menu":
+    await menu();
+    break;
   case "list":
     await list();
     break;
