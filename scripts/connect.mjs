@@ -455,8 +455,10 @@ function openMenuIO() {
     if (outputFd !== null) closeSync(outputFd);
     return null;
   }
-  const input = createReadStream(inputPath, { fd: inputFd, autoClose: false });
-  const output = createWriteStream(outputPath, { fd: outputFd, autoClose: false });
+  const input = createReadStream(inputPath, { fd: inputFd });
+  const output = createWriteStream(outputPath, { fd: outputFd });
+  input.on("error", () => {});
+  output.on("error", () => {});
   let closed = false;
   return {
     input,
@@ -467,8 +469,6 @@ function openMenuIO() {
       closed = true;
       input.destroy();
       output.destroy();
-      closeSync(inputFd);
-      closeSync(outputFd);
     },
   };
 }
