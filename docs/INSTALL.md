@@ -179,8 +179,10 @@ you want the automatic menu. For a local tarball the policy key is the file
 URL; for the registry package it is the package name:
 
 ```bash
-# registry package (once published)
+# registry package
 npm install -g --allow-scripts=reaforge reaforge
+# npm 12 on ARM64/proot also needs:
+npm install -g --install-strategy=shallow --allow-scripts=reaforge reaforge
 
 # local tarball
 npm install -g --allow-scripts=file:/path/to/reaforge-1.0.1.tgz \
@@ -212,8 +214,11 @@ terminal waits for JSON-RPC on stdin. Point a client at it, or use
 reaforge-connect install opencode
 ```
 
-If the registry does not yet show version `1.0.1`, use Method 4 or Method 8
-until publication completes.
+`reaforge@1.0.1` is live on the npm registry (`latest`). On this ARM64/proot
+host npm 12's default reifier stalls, so the tested install added
+`--install-strategy=shallow`; plain `npm install -g reaforge` is the normal
+form. See [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md) for the executed
+registry commands and cleanup.
 
 ## Method 6 — Bun
 
@@ -237,7 +242,13 @@ menu explicitly:
 reaforge-connect menu
 ```
 
-After the registry release: `bun add -g reaforge` and `bunx reaforge`.
+Registry package (tested):
+
+```bash
+bun add -g reaforge
+bunx reaforge
+bunx --package reaforge reaforge-connect doctor
+```
 
 ## Method 7 — pnpm
 
@@ -255,7 +266,12 @@ scripts for future installs. Pin a tag:
 pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
 ```
 
-After the registry release: `pnpm add -g reaforge` and `pnpm dlx reaforge`.
+Registry package (tested):
+
+```bash
+pnpm add -g reaforge
+pnpm dlx reaforge
+```
 
 ## Method 8 — Homebrew (macOS, Linuxbrew)
 

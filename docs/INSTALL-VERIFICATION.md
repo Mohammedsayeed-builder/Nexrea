@@ -60,10 +60,10 @@ The expected response includes `"name":"REAforge","version":"1.0.1"` and
 | 12 | release archive | download + SHA-256 + `npm ci --omit=dev --omit=optional` | PASS (SHA-256 OK, 96 packages, doctor, 17 tools) |
 | 13 | npm 11 tarball | `npm install -g --prefix DIR --allow-scripts=file:... /path/reaforge-1.0.1.tgz` | PASS (menu, doctor, 17 tools) |
 | 14 | npm 12 tarball | same with npm 12 and `--install-strategy=shallow` | PASS (135 packages, doctor, 17 tools, menu) |
-| 15 | npm registry | `npm install -g reaforge` | BLOCKED (npm 2FA) |
-| 16 | npx registry | `npx -y reaforge` | BLOCKED (npm 2FA) |
-| 17 | Bun registry | `bun add -g reaforge` | BLOCKED (npm 2FA) |
-| 18 | pnpm registry | `pnpm add -g reaforge` | BLOCKED (npm 2FA) |
+| 15 | npm registry | `npm install -g --prefix DIR --install-strategy=shallow --allow-scripts=reaforge --omit=dev --omit=optional reaforge` | PASS (`1.0.1`, 135 packages, 4 min, menu wrote Cursor config, doctor, 17 tools) |
+| 16 | npx registry | `npx -y -p reaforge reaforge-connect doctor`; `npx -y reaforge` | PASS (doctor OK, 17 tools; no menu on one-off; cache deleted) |
+| 17 | Bun registry | `bun add -g reaforge`; `bunx reaforge`; `bunx --package reaforge reaforge-connect doctor` | PASS (`1.0.1`, 132 packages, 46 s; 2 postinstalls blocked; manual menu wrote Cursor config; 17 tools; removed) |
+| 18 | pnpm registry | `pnpm add -g reaforge`; `reaforge-connect menu`; `pnpm dlx reaforge` | PASS (`1.0.1`, 132 packages, 68 s; builds blocked; menu wrote Cursor config; 17 tools; dlx 88 s; removed) |
 | 19 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | PASS via local tap (1.0.1, doctor, 17 tools, `brew test`); shorthand not published |
 
 ## Evidence notes
@@ -187,7 +187,56 @@ links `reaforge`, `reaforge-combined` and `reaforge-connect` into Homebrew's
 11 minutes with `reaforge 1.0.1`; `doctor` reported Node/build/REA as `OK`,
 the stdio handshake returned `REAforge 1.0.1` with 17 tools, and
 `brew test local/reaforge/reaforge` passed. `brew uninstall reaforge`
-removed the formula.
+removed the formula. The published one-line shorthand
+`brew install Mohammedsayeed-builder/reaforge/reaforge` was not executed
+because the tap repository has not been published; only the local-tap formula
+was verified.
+
+### 15–18. npm registry, npx, Bun and pnpm
+
+`reaforge@1.0.1` was published to `https://registry.npmjs.org` with npm
+12.2.3; `https://registry.npmjs.org/reaforge/1.0.1` reports
+`tarball: https://registry.npmjs.org/reaforge/-/reaforge-1.0.1.tgz` and
+`shasum: ba991a3be3349c7ee77ec900ce65b2f880d63bf1`. npm 12's first publish is
+processed asynchronously and briefly exposed the registry placeholder
+`0.0.0-stage`; `latest` promoted to `1.0.1` about three minutes later.
+
+**npm (row 15).** In a clean `HOME`,
+`npm install -g --prefix DIR --install-strategy=shallow --allow-scripts=reaforge --omit=dev --omit=optional --no-audit --no-fund reaforge`
+installed 135 packages in 4 minutes. The `postinstall` TUI opened, selecting
+`3` wrote `~/.cursor/mcp.json` pointing at the installed server, and the run
+ended with `EXIT:0`. `reaforge-connect doctor` reported Node/build/REA `OK`;
+the stdio handshake returned `REAforge 1.0.1` and 17 reader tools.
+
+**npx (row 16).** `npx -y -p reaforge reaforge-connect doctor` installed into
+a clean `~/.npm/_npx` cache, reported `doctor` OK, and did not open the
+postinstall menu (one-off guard). `npx -y reaforge` answered the stdio
+handshake with `REAforge 1.0.1` and 17 tools. Cache and log were removed
+afterward.
+
+**Bun (row 17).** `bun add -g reaforge` (Bun 1.4.5) installed
+`reaforge@1.0.1` and all three binaries in 46 seconds (132 packages),
+blocking two postinstalls as expected. `reaforge-connect doctor` reported
+Node/build/REA `OK`, the handshake returned `REAforge 1.0.1` with 17 tools,
+and running `reaforge-connect menu` explicitly wrote `~/.cursor/mcp.json`.
+After `bun remove -g reaforge` removed the global install, cached `bunx`
+was exercised against the registry: `bunx reaforge` returned `REAforge
+1.0.1` with 17 tools and `bunx --package reaforge reaforge-connect doctor`
+reported Node/build/REA `OK`. The test prefix, cache and logs were deleted.
+
+**pnpm (row 18).** `pnpm add -g reaforge` (pnpm 10.34.10) installed
+`reaforge@1.0.1` in 68 seconds (132 packages) and printed
+`Ignored build scripts: frida@17.23.2, reaforge@1.0.1`. `doctor` reported
+Node/build/REA `OK`, the handshake returned `REAforge 1.0.1` with 17 tools,
+and the explicit menu wrote `~/.cursor/mcp.json`. `pnpm dlx reaforge` in a
+clean state returned `REAforge 1.0.1` with 17 tools in 88 seconds. The test
+prefix/store/home and logs were deleted.
+
+**Cleanup.** All registry test installs (`npm` prefix/home, `_npx` cache,
+pnpm home/store/XDG dirs, Bun prefix/cache) were deleted after verification.
+A final filesystem check found no `reaforge`, `reaforge-connect` or
+`reaforge-combined` binaries outside the source checkout, and none of the
+test directories remained.
 
 Homebrew's Landlock sandbox cannot execute `/usr/bin/env` inside this proot
 host, so the test set `HOMEBREW_NO_SANDBOX_LINUX=1`; that is a host workaround,

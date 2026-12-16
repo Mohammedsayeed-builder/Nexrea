@@ -79,20 +79,26 @@ unchanged; the static-only guarantee applies only to `reaforge_*` tools.
 
 | Method | Command |
 | --- | --- |
+| npm (registry) | `npm install -g reaforge` (npm 12: add `--install-strategy=shallow`) |
 | npm (from GitHub) | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:Mohammedsayeed-builder/REAforge` |
-| npx (one-off) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
-| Bun | `bun add -g github:Mohammedsayeed-builder/REAforge` |
-| pnpm | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
+| npx (registry, one-off) | `npx -y -p reaforge reaforge-connect doctor` |
+| npx (from GitHub) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
+| Bun (registry) | `bun add -g reaforge` |
+| Bun (from GitHub) | `bun add -g github:Mohammedsayeed-builder/REAforge` |
+| pnpm (registry) | `pnpm add -g reaforge` |
+| pnpm (from GitHub) | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
 | git | `git clone https://github.com/Mohammedsayeed-builder/REAforge.git` then `npm ci && npm run build` |
 
 After any package-manager install, run `reaforge-connect menu` to choose a
 client if the automatic menu was skipped. npm 12, pnpm and Bun block lifecycle
-scripts by default; the install commands above still install the server.
+scripts by default; the install commands above still install the server. On
+npm 12 the registry menu can be enabled with
+`npm install -g --install-strategy=shallow --allow-scripts=reaforge reaforge`.
 
-The `reaforge` npm registry package is not published yet; the GitHub package
-spec installs it today using the committed prebuilt `dist`. The included
-release workflow publishes it once an `NPM_TOKEN` secret is configured. See
+The `reaforge` npm registry package is published as `reaforge@1.0.1`; the
+GitHub package specs remain available as alternatives. Both registry and
+GitHub paths were executed on the verification host. See
 [docs/INSTALL.md](docs/INSTALL.md) for every method, offline installs,
 Windows PowerShell options, updates and troubleshooting.
 
