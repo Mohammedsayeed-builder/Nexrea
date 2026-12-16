@@ -64,7 +64,7 @@ The expected response includes `"name":"REAforge","version":"1.0.1"` and
 | 16 | npx registry | `npx -y reaforge` | BLOCKED (npm 2FA) |
 | 17 | Bun registry | `bun add -g reaforge` | BLOCKED (npm 2FA) |
 | 18 | pnpm registry | `pnpm add -g reaforge` | BLOCKED (npm 2FA) |
-| 19 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | PASS (local tap; 1.0.1, doctor, 17 tools, `brew test`) |
+| 19 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | PASS via local tap (1.0.1, doctor, 17 tools, `brew test`); shorthand not published |
 
 ## Evidence notes
 
