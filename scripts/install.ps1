@@ -207,14 +207,22 @@ try {
   Write-Host ""
 
   if ($Client) {
-    $connect = Join-Path $BinDir "reaforge-connect.cmd"
+    $connect = if ($env:OS -eq "Windows_NT") {
+      Join-Path $BinDir "reaforge-connect.cmd"
+    } else {
+      Join-Path $InstallDir "scripts/connect.mjs"
+    }
     if (-not (Test-Path $connect)) { Stop-Install "cannot register $Client because -NoLink was used." }
     $arguments = @("install", $Client)
     if ($Combined) {
       $env:REAFORGE_COMBINED = "1"
       $arguments += "--combined"
     }
-    & $connect @arguments
+    if ($env:OS -eq "Windows_NT") {
+      & $connect @arguments
+    } else {
+      & $nodePath $connect @arguments
+    }
     if ($LASTEXITCODE -ne 0) { Stop-Install "client registration failed with exit code $LASTEXITCODE." }
   }
   else {
@@ -223,12 +231,20 @@ try {
     $interactive = (-not $NoConnect) -and (-not $env:CI) -and
       (-not [Console]::IsInputRedirected) -and (-not [Console]::IsOutputRedirected)
     if ($interactive) {
-      $connect = Join-Path $BinDir "reaforge-connect.cmd"
+      $connect = if ($env:OS -eq "Windows_NT") {
+        Join-Path $BinDir "reaforge-connect.cmd"
+      } else {
+        Join-Path $InstallDir "scripts/connect.mjs"
+      }
       if (Test-Path $connect) {
         Say "Starting the client setup menu"
         $menuArgs = @("menu")
         if ($Combined) { $menuArgs += "--combined" }
-        & $connect @menuArgs
+        if ($env:OS -eq "Windows_NT") {
+          & $connect @menuArgs
+        } else {
+          & $nodePath $connect @menuArgs
+        }
         if ($LASTEXITCODE -ne 0) {
           Say "Client setup exited with code $LASTEXITCODE; run reaforge-connect menu to retry."
         }

@@ -10,16 +10,17 @@ an MCP `initialize` request with `REAforge 1.0.1`.
 
 | Item | Value |
 | --- | --- |
-| Date | 2026-12-15 |
+| Date | 2026-12-16 |
 | Host | Debian 13 (trixie), aarch64, proot/Termux userland |
 | Node | 24.22.1 (some package-manager tests also use the host Node 26.13.1) |
 | npm | 12.2.3 (default); 11.19.1 (bundled with Node 24.22.1) |
 | Bun | 1.4.5 |
 | pnpm | 10.34.10 |
+| Homebrew | 7.0.21 (Linux ARM64) |
 | PowerShell | 7.7.1 (Linux `pwsh`) |
 | Java | OpenJDK 21.0.13.1 |
 | Package | `reaforge@1.0.1` |
-| Commit | `213e25c` (prebuilt-dist installer) |
+| Commit | `f87bf35` (post-install client menu) |
 
 The host is ARM64 Linux inside proot, not a native Windows or macOS machine.
 Those platform rows are marked accordingly.
@@ -45,23 +46,25 @@ The expected response includes `"name":"REAforge","version":"1.0.1"` and
 
 | # | Method | Exact command shape | Result |
 | --- | --- | --- | --- |
-| 1 | POSIX one-line (remote) | `curl -fsSL .../scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR` | PASS |
-| 2 | POSIX re-run / update | same command twice against the same directories | PASS |
+| 1 | POSIX one-line (remote) | `curl -fsSL .../scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR` | PASS (menu registered Cursor; `EXIT:0`; 17 tools) |
+| 2 | POSIX re-run / update | same command twice against the same directories | PASS (`Action Update`; menu; `EXIT:0`) |
 | 3 | POSIX local script | `bash scripts/install.sh --home DIR --bin-dir DIR` with local archive | PASS (PTY; dragon TUI, `EXIT:0`, 17 tools) |
 | 4 | PowerShell | `pwsh -File scripts/install.ps1 -InstallDir DIR -BinDir DIR -NoLink` with local ZIP URL | PASS (dragon TUI, `EXIT:0`, doctor OK, 17 tools; Linux `pwsh`) |
-| 5 | PowerShell update + wrappers | re-run without `-NoLink` | PENDING |
-| 6 | npm 12, GitHub spec | `npm install -g --allow-git=all --omit=optional github:...` | PENDING |
+| 5 | PowerShell update + wrappers | re-run without `-NoLink` | PENDING (`.cmd` wrappers are Windows-only) |
+| 6 | npm 12, GitHub spec | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:...` | PASS (135 packages, doctor, 17 tools) |
 | 7 | npm 11, GitHub spec | `npm install -g github:...` | FAIL (npm 11 symlink bug; documented) |
-| 8 | npx, GitHub spec | `npx -y --allow-git=all -p github:... reaforge-connect doctor` | PENDING |
-| 9 | Bun, GitHub spec | `bun add -g github:...` | PENDING |
-| 10 | pnpm, GitHub spec | `pnpm add -g github:...` | PENDING |
-| 11 | git clone | `git clone` + `npm ci` + `npm run build` | PENDING |
-| 12 | release archive | download + SHA-256 + `npm ci --omit=dev --omit=optional` | PENDING |
-| 13 | npm registry | `npm install -g reaforge` | BLOCKED (npm 2FA) |
-| 14 | npx registry | `npx -y reaforge` | BLOCKED (npm 2FA) |
-| 15 | Bun registry | `bun add -g reaforge` | BLOCKED (npm 2FA) |
-| 16 | pnpm registry | `pnpm add -g reaforge` | BLOCKED (npm 2FA) |
-| 17 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | BLOCKED (no brew) |
+| 8 | npx, GitHub spec | `npx -y --allow-git=all --install-strategy=shallow -p github:... reaforge-connect doctor` | PASS (doctor, 17 tools) |
+| 9 | Bun, GitHub spec | `bun add -g github:...` | PASS (132 packages, doctor, 17 tools, menu) |
+| 10 | pnpm, GitHub spec | `pnpm add -g github:...` | PASS (`reaforge 1.0.1`, doctor, 17 tools, menu) |
+| 11 | git clone | `git clone` + `npm ci` + `npm run build` | PASS (171 packages, `tsc` build, doctor, 17 tools) |
+| 12 | release archive | download + SHA-256 + `npm ci --omit=dev --omit=optional` | PASS (SHA-256 OK, 96 packages, doctor, 17 tools) |
+| 13 | npm 11 tarball | `npm install -g --prefix DIR --allow-scripts=file:... /path/reaforge-1.0.1.tgz` | PASS (menu, doctor, 17 tools) |
+| 14 | npm 12 tarball | same with npm 12 and `--install-strategy=shallow` | PASS (135 packages, doctor, 17 tools, menu) |
+| 15 | npm registry | `npm install -g reaforge` | BLOCKED (npm 2FA) |
+| 16 | npx registry | `npx -y reaforge` | BLOCKED (npm 2FA) |
+| 17 | Bun registry | `bun add -g reaforge` | BLOCKED (npm 2FA) |
+| 18 | pnpm registry | `pnpm add -g reaforge` | BLOCKED (npm 2FA) |
+| 19 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` | PASS (local tap; 1.0.1, doctor, 17 tools, `brew test`) |
 
 ## Evidence notes
 
@@ -96,6 +99,102 @@ temp clone (`lib/node_modules/reaforge -> .../_cacache/tmp/git-clone...`).
 `reaforge-connect` was then a broken symlink. This is an npm 11 behavior, not
 a REAforge build failure. Use npm 12 with `--allow-git=all`, the registry
 package, or the release archive.
+
+### 6, 14. npm 12
+
+npm 12.2.3 (the host Termux npm) completed a one-package control install in
+9 seconds, but its default hoisted reification stalled for more than 30
+minutes on REAforge's dependency tree. With
+`--install-strategy=shallow` the same tarball installed 135 packages in
+7 minutes, `doctor` reported Node/build/REA as `OK`, and the handshake
+returned `REAforge 1.0.1` with 17 tools. `reaforge-connect menu` wrote the
+Cursor config. The default-strategy stall is a proot/ARM64 host limitation;
+the shallow strategy is recorded in [INSTALL.md](INSTALL.md) as the
+troubleshooting workaround. The GitHub-spec install also completed with
+`--allow-git=all --install-strategy=shallow`: 135 packages in 29 minutes,
+`doctor` OK, and `REAforge 1.0.1` with 17 tools.
+
+### 8. npx
+
+`npx -y --package /path/reaforge-1.0.1.tgz ... reaforge-connect doctor`
+installed into npm's `_npx` cache, reported Node/build/REA as `OK`, and the
+cached server answered `REAforge 1.0.1` with 17 tools. `postinstall` detects
+the one-off `_npx` runner and does not open the interactive menu during
+`npx`/`npm exec`; use `reaforge-connect menu` afterwards.
+
+The GitHub form
+`npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor`
+also passed (`doctor` OK, `REAforge 1.0.1`, 17 tools). One attempt hung on a
+stale `_npx` `concurrency.lock`; deleting `~/.npm/_npx` and retrying
+completed. This is an npm cache-lock issue, not a package issue.
+
+### 10. pnpm
+
+`pnpm add -g github:Mohammedsayeed-builder/REAforge` (pnpm 10.34.10) installed
+`reaforge 1.0.1` from codeload, `doctor` reported Node/build/REA as `OK`, the
+stdio handshake returned `REAforge 1.0.1` with 17 tools, and
+`reaforge-connect menu` wrote `~/.cursor/mcp.json`. pnpm prints
+`Ignored build scripts: ... reaforge@...` because it blocks lifecycle scripts
+by default; `pnpm approve-builds -g` opts in for future installs.
+
+### 1–2, 13–14. Client menu and TTY handling
+
+The remote `curl | bash` installer, the npm 11 tarball install and the npm 12
+tarball install all reached the menu. The menu opened `/dev/tty` because npm
+captures lifecycle stdout, and after the fix it closed its TTY streams without
+`EBADF`. Selecting `3` registered Cursor and `n` ended the menu. The second
+remote run reported `Action Update` and re-registered the client without
+errors.
+
+For npm 12 the install used `--install-strategy=shallow` (default reification
+stalls on this host) and `--allow-scripts=file:/tmp/.../reaforge-1.0.1.tgz`.
+The menu appeared during `postinstall`, wrote
+`~/.cursor/mcp.json`, and npm reported `added 135 packages`. The explicit
+`reaforge-connect menu` path was also tested.
+
+### 9. Bun
+
+`bun add -g github:Mohammedsayeed-builder/REAforge` (Bun 1.4.5) installed
+`reaforge@github:…#f87bf35` and all three binaries in 79 seconds. Bun blocked
+two postinstalls (REA's optional `frida` and REAforge's menu), so
+`reaforge-connect menu` was run explicitly; it wrote `~/.cursor/mcp.json`.
+`doctor` reported Node/build/REA as `OK` and the handshake returned
+`REAforge 1.0.1` with 17 tools. `bun remove -g reaforge` removed the commands.
+
+### 11. git clone
+
+`git clone --depth 1` fetched `v1.0.1` at `f87bf35`. `npm ci` installed 171
+packages (including dev dependencies) in 19 minutes and `npm run build`
+(`tsc -p tsconfig.json`) exited 0. The built server passed `doctor` and
+returned `REAforge 1.0.1` with 17 tools.
+
+### 12. Release archive
+
+`REAforge-v1.0.1.tar.gz` downloaded from the v1.0.1 GitHub release and
+`sha256sum -c REAforge-v1.0.1.tar.gz.sha256` reported `OK`; the archive
+contains `dist/server/reader-main.js`, `scripts/connect.mjs` and
+`package.json`. Extracting it and running
+`npm ci --omit=dev --omit=optional` installed 96 packages in 16 minutes; the
+server passed `doctor` and returned `REAforge 1.0.1` with 17 tools.
+
+### 19. Homebrew
+
+Homebrew 7.0.21 (Linux ARM64) was installed on the verification host. The
+formula points at the `v1.0.1` tag archive with its SHA-256, depends on
+`node`, installs production dependencies from the committed lockfile, and
+links `reaforge`, `reaforge-combined` and `reaforge-connect` into Homebrew's
+`bin`. `brew install --build-from-source local/reaforge/reaforge` finished in
+11 minutes with `reaforge 1.0.1`; `doctor` reported Node/build/REA as `OK`,
+the stdio handshake returned `REAforge 1.0.1` with 17 tools, and
+`brew test local/reaforge/reaforge` passed. `brew uninstall reaforge`
+removed the formula.
+
+Homebrew's Landlock sandbox cannot execute `/usr/bin/env` inside this proot
+host, so the test set `HOMEBREW_NO_SANDBOX_LINUX=1`; that is a host workaround,
+not a formula requirement. The tap repository
+`Mohammedsayeed-builder/homebrew-reaforge` is not published, so the
+`brew install Mohammedsayeed-builder/reaforge/reaforge` shorthand is not
+live-tested; the same formula was installed through a local tap.
 
 ## Post-install client menu
 
@@ -184,6 +283,7 @@ No client UI was launched.
 
 - Native Windows `cmd.exe` execution of the generated `.cmd` wrappers.
 - Native macOS execution.
-- Homebrew formula installation (no `brew` on this host).
+- The published tap shorthand `brew install Mohammedsayeed-builder/reaforge/reaforge`
+  (the formula itself passed through a local tap).
 - npm registry commands until the 2FA publish completes.
 - A live MCP client session in a GUI; only stdio handshakes and config files.

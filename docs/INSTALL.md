@@ -145,23 +145,27 @@ supported but depend on the npm version:
 
 ```bash
 # npm 12: git dependencies and install scripts are blocked by default.
-npm install -g --allow-git=all --omit=optional \
+npm install -g --allow-git=all --install-strategy=shallow --omit=optional \
   github:Mohammedsayeed-builder/REAforge
 reaforge-connect doctor
 ```
 
+`--install-strategy=shallow` keeps npm 12's reifier predictable on ARM64 and
+proot hosts; it is the form tested in
+[INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md).
+
 Pin a tag:
 
 ```bash
-npm install -g --allow-git=all --omit=optional \
+npm install -g --allow-git=all --install-strategy=shallow --omit=optional \
   github:Mohammedsayeed-builder/REAforge#v1.0.1
 ```
 
 One-off without a global install:
 
 ```bash
-npx -y --allow-git=all -p github:Mohammedsayeed-builder/REAforge \
-  reaforge-connect doctor
+npx -y --allow-git=all --install-strategy=shallow \
+  -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor
 ```
 
 **npm 11 caveat:** npm 11.19 on this host installed the git dependency as a
@@ -275,9 +279,10 @@ post-install scripts, so connect a client explicitly:
 reaforge-connect menu
 ```
 
-The formula has not been executed here because Homebrew is not installed on
-the verification host; the tagged-archive steps it performs are covered by
-Method 9.
+The formula was built and installed with Homebrew 7.0.21 on Linux ARM64
+through a local tap, then removed. The `Mohammedsayeed-builder/homebrew-reaforge`
+tap is not published yet, so the shorthand `brew install
+Mohammedsayeed-builder/reaforge/reaforge` is not live-tested.
 
 ## Method 9 — release archive
 
@@ -347,7 +352,7 @@ curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/mai
 npm install -g reaforge@latest
 
 # GitHub spec (npm 12)
-npm install -g --allow-git=all --omit=optional \
+npm install -g --allow-git=all --install-strategy=shallow --omit=optional \
   github:Mohammedsayeed-builder/REAforge
 
 # Bun / pnpm from git
@@ -384,6 +389,7 @@ Analyses stay in `~/.local/state/reaforge` until you delete them.
 | --- | --- |
 | `Node.js 22+ is required` | Install Node 22.12+ and retry with the new `node` first on PATH. |
 | `EALLOWGIT` from npm 12 | Add `--allow-git=all`; npm 12 blocks git dependencies by default. |
+| npm 12 appears to hang while installing dependencies | On ARM64/proot hosts the default hoisted reifier can stall. Retry with `--install-strategy=shallow`; the tarball then installed and passed `doctor`. |
 | npm 12 does not show the client menu | Install scripts are blocked by default. Add `--allow-scripts=reaforge` (registry) or `--allow-scripts=file:/path/to/reaforge-1.0.1.tgz` (tarball), or run `reaforge-connect menu`. |
 | pnpm/Bun skips the client menu | They block lifecycle scripts by default. Run `reaforge-connect menu`; pnpm users can also run `pnpm approve-builds -g`. |
 | Client menu says no interactive terminal | Run `reaforge-connect menu` directly in a terminal, or use `reaforge-connect install <client>`. |

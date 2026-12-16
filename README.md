@@ -79,8 +79,8 @@ unchanged; the static-only guarantee applies only to `reaforge_*` tools.
 
 | Method | Command |
 | --- | --- |
-| npm (from GitHub) | `npm install -g --allow-git=all --omit=optional github:Mohammedsayeed-builder/REAforge` |
-| npx (one-off) | `npx -y --allow-git=all -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
+| npm (from GitHub) | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:Mohammedsayeed-builder/REAforge` |
+| npx (one-off) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
 | Bun | `bun add -g github:Mohammedsayeed-builder/REAforge` |
 | pnpm | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
@@ -91,8 +91,8 @@ client if the automatic menu was skipped. npm 12, pnpm and Bun block lifecycle
 scripts by default; the install commands above still install the server.
 
 The `reaforge` npm registry package is not published yet; the GitHub package
-spec installs and builds it today. The included release workflow publishes it
-once an `NPM_TOKEN` secret is configured. See
+spec installs it today using the committed prebuilt `dist`. The included
+release workflow publishes it once an `NPM_TOKEN` secret is configured. See
 [docs/INSTALL.md](docs/INSTALL.md) for every method, offline installs,
 Windows PowerShell options, updates and troubleshooting.
 
