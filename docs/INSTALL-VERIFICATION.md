@@ -20,7 +20,8 @@ an MCP `initialize` request with `REAforge 1.0.3` and listed 17 tools.
 | PowerShell | 7.7.1 (Linux `pwsh`) |
 | Java | OpenJDK 21.0.13.1 |
 | Package | `reaforge-mcp@1.0.3` (`latest`; `dist.shasum` `169270b0e099f01cad1cbb03fd684725fe0e428b`) |
-| Source | workspace tree at 1.0.3 (release tag `v1.0.3`) |
+| Release | GitHub Release `v1.0.3` workflow `success`; `REAforge-v1.0.3.tar.gz` SHA-256 `b78e14017610d77c345049decfe7fe2ab82922e7214d71d3106c1f1211c9f8a7` |
+| Source | workspace tree at 1.0.3 (release tag `v1.0.3`, commit `28985e5`) |
 
 The host is ARM64 Linux inside proot, not a native Windows or macOS machine.
 Those platform rows are marked accordingly.
@@ -56,8 +57,11 @@ and in redirected non-TTY output for the static fallback.
 | 6 | PowerShell installer, non-TTY static fallback | `REAFORGE_NO_ANIMATION=1 CI=1 pwsh -NoProfile -File scripts/install.ps1 ... -NoConnect -NoLink` with redirected output | PASS (exit 0, 435 s; 1,302 bytes, 0 ESC bytes; static frame only, `Version 1.0.3`, `Action Install`, `REAforge 1.0.3 installed`; doctor OK; handshake `REAforge 1.0.3`, 17 tools) |
 | 7 | Client menu static fallback | `printf 'q\n' \| HOME=DIR node scripts/connect.mjs menu` (plain, with `REAFORGE_NO_ANIMATION=1`, and with `--no-tui`) | PASS (all three exit 0, 922 bytes, 0 ESC bytes, static frame, `REAforge 1.0.3`, `Created by Mohammed Sayeed`) |
 | 8 | npm 12, npm registry (scripts skipped) | `npm install -g --prefix DIR --install-strategy=shallow --ignore-scripts --prefer-offline --maxsockets=8 --omit=dev --omit=optional reaforge-mcp@1.0.3` | PASS (135 packages in 4 min; three bin symlinks written; doctor OK; handshake `REAforge 1.0.3`, 17 tools; dirs removed) |
-| 9 | Unit tests | `npm test` (Node 24.22.1) | PASS (101/101 tests in 15 files; includes 8-frame/11-line/52-column dragon frame tests and 1.0.3 identity tests) |
-| 10 | Integration tests | `npm run test:integration` (Node 24.22.1, real JADX 0.8.0 + Apktool 3.0.3 + ApiDemos) | PASS (26/26 tests in 4 files, 290.38 s) |
+| 9 | POSIX one-line installer, live raw `main`, PTY | `curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR --no-connect` | PASS (exit 0, 1,022 s; prebuilt `dist`; dragon PTY animated — 7 cursor-ups, 3 fire-breath frames; `Version 1.0.3`, `Source Mohammedsayeed-builder/REAforge@main`, `REAforge 1.0.3 installed`; three bin wrappers; doctor OK; handshake `REAforge 1.0.3`, 17 tools; dirs removed) |
+| 10 | Bun, GitHub spec pinning tag `v1.0.3` | `bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.3`; `reaforge-connect doctor`; `reaforge-connect menu` | PASS (132 packages, 81 s; 2 postinstalls blocked; doctor OK; menu PTY animated f0–f5, 7 cursor-ups, wrote Cursor config; handshake `REAforge 1.0.3`, 17 tools; removed) |
+| 11 | Release archive, Method 9 | `REAforge-v1.0.3.tar.gz` + `.sha256` downloaded from the GitHub Release; `sha256sum -c`; extract, `npm ci --omit=dev --omit=optional --no-audit --no-fund --prefer-offline`, `node scripts/connect.mjs doctor` | PASS (SHA-256 `b78e14017610d77c345049decfe7fe2ab82922e7214d71d3106c1f1211c9f8a7` OK; 8 dragon markers in each script; 96 packages, 884 s; doctor OK; handshake `REAforge 1.0.3`, 17 tools; dirs removed) |
+| 12 | Unit tests | `npm test` (Node 24.22.1) | PASS (101/101 tests in 15 files; includes 8-frame/11-line/52-column dragon frame tests and 1.0.3 identity tests) |
+| 13 | Integration tests | `npm run test:integration` (Node 24.22.1, real JADX 0.8.0 + Apktool 3.0.3 + ApiDemos) | PASS (26/26 tests in 4 files, 290.38 s) |
 
 ### Evidence notes
 
@@ -132,7 +136,35 @@ Node 26.13.1) reported Node, build and REA as `OK`, and the handshake returned
 `reaforge-connect menu` when scripts are skipped. Attempts with
 `--allow-scripts=reaforge-mcp` are listed below.
 
-**9–10. Tests.** `npm test` passed 101 tests in 15 files, including the
+**9. POSIX one-line installer (live raw script).** The command fetched
+`scripts/install.sh` from `raw.githubusercontent.com/.../main` and ran it with
+`--no-connect` against `--ref main`. The installer printed the dragon TUI
+(`\||/ REAforge installer`, `Created by Mohammed Sayeed`), used the prebuilt
+`dist` from the live source archive, and finished with `Version 1.0.3`,
+`Action Install`, `Source Mohammedsayeed-builder/REAforge@main` and
+`\||/ REAforge 1.0.3 installed`. The PTY capture was 193,657 bytes with 7
+cursor-up escapes and 3 fire-breath frames, and wrote `reaforge`,
+`reaforge-combined` and `reaforge-connect` wrappers. `doctor` reported Node,
+build and REA as `OK`; the handshake returned `REAforge 1.0.3` with 17 tools.
+
+**10. Bun GitHub spec.** `bun add -g
+github:Mohammedsayeed-builder/REAforge#v1.0.3` installed 132 packages in 81 s
+on Bun 1.4.5 and printed `Blocked 2 postinstalls`. The three bin links were
+written. `doctor` reported Node, build and REA as `OK`. `reaforge-connect menu`
+in a PTY showed animation frames `f0`–`f5`, 7 cursor-ups, `1.0.3` and
+`Created by Mohammed Sayeed`, and wrote `~/.cursor/mcp.json`. The handshake
+returned `REAforge 1.0.3` with 17 tools.
+
+**11. Release archive.** The workflow run for tag `v1.0.3` succeeded and
+published `REAforge-v1.0.3.tar.gz` with a `.sha256` sidecar. The downloaded
+archive matched SHA-256
+`b78e14017610d77c345049decfe7fe2ab82922e7214d71d3106c1f1211c9f8a7`, contained
+`package.json` version `1.0.3`, the demo video and all 8 dragon frames in each
+of the three scripts. After extraction, `npm ci --omit=dev --omit=optional`
+installed 96 packages in 884 s. `doctor` reported Node, build and REA as `OK`,
+and the handshake returned `REAforge 1.0.3` with 17 tools.
+
+**12–13. Tests.** `npm test` passed 101 tests in 15 files, including the
 `install-animation` tests (8 frames in every script, each 11 lines high and at
 most 52 columns wide, frame 0 equals frame 7, 7-state cycle, static guards
 present) and the version identity tests. `npm run test:integration` passed
@@ -248,9 +280,11 @@ Every test install directory, `HOME`, bin directory, npm `_npx` cache, pnpm
 home/store/XDG directory, Bun home/cache and test log directory was deleted
 after its run (`npm_test_dirs_removed`, `bun_test_dirs_removed`,
 `pnpm_test_dirs_removed`, `posix_test_dirs_removed`, `ps_test_dirs_removed`,
-`ps_static_test_dirs_removed`). A final check found no `reaforge`,
-`reaforge-connect` or `reaforge-combined` binaries outside the source
-checkout.
+`ps_static_test_dirs_removed`, `bun_github_test_dirs_removed`,
+`live_posix_test_dirs_removed`, `release_test_dirs_removed`). A final check
+found no `reaforge`, `reaforge-connect` or `reaforge-combined` binaries
+outside the source checkout and no remaining `live-*` or `reg*` test
+directories under `/tmp/opencode`.
 
 ## Not verified
 
@@ -262,12 +296,12 @@ checkout.
   those two scripted npm paths against 1.0.3.
 - The front-end completion of `pnpm dlx ...` for 1.0.3 (timed out after
   postinstall); the dlx-cached tree itself passed `doctor` and the handshake.
-- GitHub-spec, release-archive, git-clone and Homebrew formula installs for
-  1.0.3 (only executed for 1.0.1; v1.0.3 release assets are produced by the
-  tag workflow).
+- npm/pnpm GitHub-spec, `git clone` + build, and Homebrew formula installs for
+  1.0.3 (only executed for 1.0.1; the Bun GitHub-spec tag install and the
+  release archive passed for 1.0.3 as rows 10–11).
 - Native Windows `cmd.exe` execution of generated `.cmd` wrappers.
 - Native macOS execution.
 - The published tap shorthand `brew install
   Mohammedsayeed-builder/reaforge/reaforge` (the formula passed through a local
-  tap).
+  tap for 1.0.1).
 - A live MCP client session in a GUI; only stdio handshakes and config files.

@@ -107,13 +107,15 @@ npm 12 the registry menu can be enabled with
 
 The `reaforge-mcp` npm registry package is published as
 `reaforge-mcp@1.0.3`; the GitHub package specs remain available as
-alternatives. Registry installs of `1.0.3` were executed on the verification
-host with Bun (including `bunx`), pnpm, and npm 12. GitHub-spec, release-archive,
-git-clone and Homebrew installs were executed against `1.0.1` and share the
-same code paths. Interactive installers and the client menu animate the dragon
-banner (`REAFORGE_NO_ANIMATION=1` shows the static banner; the POSIX installer
-and menu also accept `--no-tui`). See [docs/INSTALL.md](docs/INSTALL.md) for
-every method, offline installs, Windows PowerShell options, updates and
+alternatives. For `1.0.3` the verification host executed registry installs with
+Bun (including `bunx`), pnpm, and npm 12 (`--ignore-scripts`), the Bun
+GitHub-spec install pinned to `v1.0.3`, the POSIX one-line installer, and the
+published release archive. npm/pnpm GitHub-spec, git-clone and Homebrew
+installs were executed against `1.0.1` and share the same code paths.
+Interactive installers and the client menu animate the dragon banner
+(`REAFORGE_NO_ANIMATION=1` shows the static banner; the POSIX installer and
+menu also accept `--no-tui`). See [docs/INSTALL.md](docs/INSTALL.md) for every
+method, offline installs, Windows PowerShell options, updates and
 troubleshooting, and [docs/INSTALL-VERIFICATION.md](docs/INSTALL-VERIFICATION.md)
 for the full executed matrix and unresolved host limitations.
 
