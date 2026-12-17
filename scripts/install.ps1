@@ -40,15 +40,9 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $doBuild = $Build -or ($env:REAFORGE_BUILD -eq "1")
 
-function Say([string]$Message) { Write-Host "[REAforge] $Message" }
-function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
-function Write-Dragon([string]$Message) { Write-Host "  \||/  $Message" -ForegroundColor Cyan }
-
-function Show-TuiBanner {
-  param([string]$Version, [string]$Action, [string]$NpmVersion)
-  Write-Host ""
-  Write-Host @"
-      \||/       REAforge $Version
+$DragonFrames = @(
+@'
+      \||/       REAforge __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -59,7 +53,153 @@ function Show-TuiBanner {
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;
-"@ -ForegroundColor Cyan
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  O___oO~~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~~
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  o___oo~* Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~~
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  -___oo  Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  @___oo* Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;
+'@
+@'
+      \||/       REAforge __VERSION__
+      |  @___oo  Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;
+'@
+)
+
+$dragonAnimate = $false
+try {
+  $dragonAnimate = (-not [Console]::IsOutputRedirected) -and (-not $env:CI) -and
+    ($env:REAFORGE_NO_ANIMATION -ne "1") -and ($env:TERM -ne "dumb")
+} catch {
+  $dragonAnimate = $false
+}
+
+function Say([string]$Message) { Write-Host "[REAforge] $Message" }
+function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
+function Write-Dragon([string]$Message) { Write-Host "  \||/  $Message" -ForegroundColor Cyan }
+
+function Show-TuiBanner {
+  param([string]$Version, [string]$Action, [string]$NpmVersion)
+  $expandedFrames = @()
+  foreach ($frame in $DragonFrames) {
+    $expandedFrames += (($frame -replace '__VERSION__', $Version).TrimEnd("`r", "`n"))
+  }
+  $lineCount = 11
+  Write-Host ""
+  if ($dragonAnimate) {
+    $padWidth = 0
+    foreach ($frame in $expandedFrames) {
+      foreach ($line in ($frame -split "`r?`n")) {
+        if ($line.Length -gt $padWidth) { $padWidth = $line.Length }
+      }
+    }
+    $esc = [char]27
+    $onWindows = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
+    try {
+      try { [Console]::CursorVisible = $false } catch {}
+      for ($i = 0; $i -lt $expandedFrames.Count; $i++) {
+        $lines = $expandedFrames[$i] -split "`r?`n"
+        if ($onWindows) {
+          if ($i -eq 0) { $top = [Console]::CursorTop }
+          [Console]::SetCursorPosition(0, $top)
+        } elseif ($i -gt 0) {
+          Write-Host ("$esc[$($lineCount)A") -NoNewline
+        }
+        foreach ($line in $lines) {
+          Write-Host ($line.PadRight($padWidth)) -ForegroundColor Cyan
+        }
+        if ($i -lt ($expandedFrames.Count - 1)) { Start-Sleep -Milliseconds 80 }
+      }
+    }
+    finally {
+      try { [Console]::CursorVisible = $true } catch {}
+    }
+  } else {
+    foreach ($line in ($expandedFrames[-1] -split "`r?`n")) {
+      Write-Host ($line) -ForegroundColor Cyan
+    }
+  }
   Write-Host ""
   Write-Host "  Version    $Version" -ForegroundColor Green
   Write-Host "  Action     $Action" -ForegroundColor White

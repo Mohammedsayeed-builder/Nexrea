@@ -28,17 +28,9 @@ say() { printf '[REAforge] %s\n' "$*"; }
 fail() { printf '[REAforge] error: %s\n' "$*" >&2; exit 1; }
 note() { printf '  %s•%s %s\n' "$C_DIM" "$C_RESET" "$*"; }
 
-tui_intro() {
-  printf '\n  %s\\||/%s  %sREAforge%s %sinstaller%s\n' \
-    "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
-  printf '        %sCreated by Mohammed Sayeed%s\n' "$C_MAGENTA" "$C_RESET"
-  printf '  %s@%s  %s%s%s\n\n' "$C_GREEN" "$C_RESET" "$C_DIM" "$REPO@$REF" "$C_RESET"
-}
-
-tui_banner() {
-  local art
-  art="$(cat <<'ART'
-      \||/       REAforge __VERSION__
+DRAGON_LINES=11
+DRAGON_FRAMES=(
+'      \||/       REAforge __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -48,10 +40,117 @@ tui_banner() {
 <  >      |(,,) )__)
  ||      /    \)___)\
  | \____(      )___) )___
-  \______(_______;;; __;;;
-ART
-)"
-  printf '%s%s%s\n\n' "$C_CYAN" "${art/__VERSION__/$PKG_VERSION}" "$C_RESET"
+  \______(_______;;; __;;;'
+'      \||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~'
+'      \||/       REAforge __VERSION__
+      |  O___oO~~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~~'
+'      \||/       REAforge __VERSION__
+      |  o___oo~* Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~~'
+'      \||/       REAforge __VERSION__
+      |  -___oo  Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;~'
+'      \||/       REAforge __VERSION__
+      |  @___oo* Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;'
+'      \||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;'
+'      \||/       REAforge __VERSION__
+      |  @___oo  Static Android analysis for MCP
+    /\  /\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\) ^\/ _)
+   )   /^\/   _)
+   )   _ /  / _)
+/\  )/\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \)___)\
+ | \____(      )___) )___
+  \______(_______;;; __;;;'
+)
+
+tui_intro() {
+  printf '\n  %s\\||/%s  %sREAforge%s %sinstaller%s\n' \
+    "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
+  printf '        %sCreated by Mohammed Sayeed%s\n' "$C_MAGENTA" "$C_RESET"
+  printf '  %s@%s  %s%s%s\n\n' "$C_GREEN" "$C_RESET" "$C_DIM" "$REPO@$REF" "$C_RESET"
+}
+
+draw_dragon_frame() {
+  local frame="$1" line
+  frame="${frame//__VERSION__/$PKG_VERSION}"
+  while IFS= read -r line; do
+    printf '\r\033[2K%s%s%s\n' "$C_CYAN" "$line" "$C_RESET"
+  done <<< "$frame"
+}
+
+tui_banner() {
+  local i last art
+  last=$(( ${#DRAGON_FRAMES[@]} - 1 ))
+  if [ "$ANIMATE" -eq 1 ] && [ "${REAFORGE_NO_ANIMATION:-0}" != "1" ]; then
+    for ((i = 0; i <= last; i++)); do
+      draw_dragon_frame "${DRAGON_FRAMES[$i]}"
+      if [ "$i" -lt "$last" ]; then
+        printf '\033[%dA' "$DRAGON_LINES"
+        sleep 0.08
+      fi
+    done
+  else
+    art="${DRAGON_FRAMES[$last]//__VERSION__/$PKG_VERSION}"
+    printf '%s%s%s\n' "$C_CYAN" "$art" "$C_RESET"
+  fi
+  printf '\n'
   printf '  %sVersion%s    %s%s%s\n' "$C_DIM" "$C_RESET" "$C_GREEN" "$PKG_VERSION" "$C_RESET"
   printf '  %sAction%s     %s\n' "$C_DIM" "$C_RESET" "${TUI_ACTION:-Install}"
   printf '  %sSource%s     %s@%s\n' "$C_DIM" "$C_RESET" "$REPO" "$REF"
@@ -111,7 +210,7 @@ Options:
   --combined        Register the combined 302-tool server instead of reader-only
   --build           Rebuild dist from TypeScript instead of using the prebuilt dist
   --no-link         Install but do not create commands
-  --no-tui          Disable colours and the live dragon status line
+  --no-tui          Disable colours and the animated dragon status line
   --no-connect      Do not open the interactive client menu after install
   --keep-dev        Keep TypeScript/Vitest dev dependencies after a source build
   -h, --help        Show this help
@@ -125,6 +224,8 @@ Environment:
   REAFORGE_COMBINED=1
   REAFORGE_BUILD=1  Same as --build
   REAFORGE_NO_TUI=1 Same as --no-tui
+  REAFORGE_NO_ANIMATION=1
+                    Show the static dragon banner instead of animating it
   REAFORGE_NO_CONNECT=1
                     Same as --no-connect
   REAFORGE_TARBALL  Local tarball or URL instead of GitHub
@@ -224,7 +325,7 @@ run_step "Downloading REAforge source" fetch_archive
 tar -xzf "$ARCHIVE" -C "$STAGE" --strip-components=1
 [ -f "$STAGE/package.json" ] || fail "the downloaded archive does not look like REAforge (package.json missing)."
 [ -f "$STAGE/package-lock.json" ] || fail "package-lock.json is missing from the archive; refusing an unpinned install."
-grep -q '"name": "reaforge"' "$STAGE/package.json" || fail "the archive is not the REAforge package."
+grep -Eq '"name": "(reaforge|reaforge-mcp)"' "$STAGE/package.json" || fail "the archive is not the REAforge package."
 
 PKG_VERSION="$(sed -n 's/^[[:space:]]*"version": "\([^"]*\)".*/\1/p' "$STAGE/package.json" | head -n 1)"
 [ -n "$PKG_VERSION" ] || fail "could not read the REAforge version from package.json."

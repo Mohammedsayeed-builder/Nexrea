@@ -1,6 +1,6 @@
 {
-  "name": "reaforge",
-  "version": "1.0.1",
+  "name": "reaforge-mcp",
+  "version": "1.0.3",
   "description": "Static, evidence-led APK understanding MCP server built on the upstream REA MCP server, with one-command install and client registration.",
   "license": "MIT",
   "type": "module",

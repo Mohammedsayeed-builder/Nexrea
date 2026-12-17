@@ -10,10 +10,19 @@ graphs and reports that an AI client can safely page through.
 It deliberately does **not** execute the APK, contact a device, or invoke ADB,
 Frida or JEB from any `reaforge_*` tool.
 
+[![REAforge detailed demo: what it does, how it scans, install, connect and tools](docs/demo-poster.png)](docs/demo.mp4)
+
+*96-second captioned walkthrough with an original synthwave beat and generated
+sound effects (no voice-over): what REAforge does → how it scans an APK → install
+(dragon TUI) → connect a client → use it → all 17 reader / 302 combined tools →
+evidence and safety → verified boundaries → command recap.
+[Watch the MP4 with sound](docs/demo.mp4) · [poster](docs/demo-poster.png) ·
+[storyboard and audio notes](docs/DEMO.md).*
+
 [![REAforge quickstart: install and connect](docs/quickstart.gif)](docs/quickstart.mp4)
 
-*30-second walkthrough: one-line install → `reaforge-connect doctor` → register
-OpenCode and Cursor. [Watch the MP4](docs/quickstart.mp4) ·
+*30-second silent quickstart: one-line install → `reaforge-connect doctor` →
+register OpenCode and Cursor. [Watch the MP4](docs/quickstart.mp4) ·
 [poster](docs/quickstart-poster.png) · [all install methods](docs/INSTALL.md).*
 
 ```text
@@ -79,13 +88,13 @@ unchanged; the static-only guarantee applies only to `reaforge_*` tools.
 
 | Method | Command |
 | --- | --- |
-| npm (registry) | `npm install -g reaforge` (npm 12: add `--install-strategy=shallow`) |
+| npm (registry) | `npm install -g reaforge-mcp` (npm 12: add `--install-strategy=shallow`) |
 | npm (from GitHub) | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:Mohammedsayeed-builder/REAforge` |
-| npx (registry, one-off) | `npx -y -p reaforge reaforge-connect doctor` |
+| npx (registry, one-off) | `npx -y -p reaforge-mcp reaforge-connect doctor` |
 | npx (from GitHub) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
-| Bun (registry) | `bun add -g reaforge` |
+| Bun (registry) | `bun add -g reaforge-mcp` / `bunx reaforge-mcp` |
 | Bun (from GitHub) | `bun add -g github:Mohammedsayeed-builder/REAforge` |
-| pnpm (registry) | `pnpm add -g reaforge` |
+| pnpm (registry) | `pnpm add -g reaforge-mcp` / `pnpm dlx --package=reaforge-mcp reaforge-connect doctor` |
 | pnpm (from GitHub) | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
 | Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
 | git | `git clone https://github.com/Mohammedsayeed-builder/REAforge.git` then `npm ci && npm run build` |
@@ -94,13 +103,19 @@ After any package-manager install, run `reaforge-connect menu` to choose a
 client if the automatic menu was skipped. npm 12, pnpm and Bun block lifecycle
 scripts by default; the install commands above still install the server. On
 npm 12 the registry menu can be enabled with
-`npm install -g --install-strategy=shallow --allow-scripts=reaforge reaforge`.
+`npm install -g --install-strategy=shallow --allow-scripts=reaforge-mcp reaforge-mcp`.
 
-The `reaforge` npm registry package is published as `reaforge@1.0.1`; the
-GitHub package specs remain available as alternatives. Both registry and
-GitHub paths were executed on the verification host. See
-[docs/INSTALL.md](docs/INSTALL.md) for every method, offline installs,
-Windows PowerShell options, updates and troubleshooting.
+The `reaforge-mcp` npm registry package is published as
+`reaforge-mcp@1.0.3`; the GitHub package specs remain available as
+alternatives. Registry installs of `1.0.3` were executed on the verification
+host with Bun (including `bunx`), pnpm, and npm 12. GitHub-spec, release-archive,
+git-clone and Homebrew installs were executed against `1.0.1` and share the
+same code paths. Interactive installers and the client menu animate the dragon
+banner (`REAFORGE_NO_ANIMATION=1` shows the static banner; the POSIX installer
+and menu also accept `--no-tui`). See [docs/INSTALL.md](docs/INSTALL.md) for
+every method, offline installs, Windows PowerShell options, updates and
+troubleshooting, and [docs/INSTALL-VERIFICATION.md](docs/INSTALL-VERIFICATION.md)
+for the full executed matrix and unresolved host limitations.
 
 ## What it provides
 
@@ -125,6 +140,50 @@ Windows PowerShell options, updates and troubleshooting.
   directory; JSON and Markdown dossiers are written with mode `0600`.
 - **Static-only by construction.** No APK execution, no device bridge, no
   automatic URL fetching, no vulnerability or malware verdicts.
+
+## How it scans an APK
+
+`reaforge_analyze` runs one bounded static pipeline. Each stage is recorded as
+a plan entry and emits progress; cancellation is forwarded to the upstream REA
+call, and the APK is only ever read as a file, never installed or executed.
+
+1. **Admit the file** (`validate.ts`). The path must be absolute, end in
+   `.apk`, resolve to a regular file, be non-empty and at most 4 GiB, and begin
+   with a ZIP local-file or end-of-central-directory signature. The reader then
+   computes the file's SHA-256 and records size and digest as the target
+   identity.
+2. **Connect to REA** (`rea-agents@7.1.0 mcp` over stdio). The reader checks
+   the 285-tool catalog, required tool contracts and schema fingerprints before
+   collecting anything. Incompatible catalogs fail closed.
+3. **Collect statically through REA.** `inspect_android_package` supplies
+   manifest facts (package name, version, SDK levels, permissions); component
+   declarations (activities, services, receivers, providers, intent filters,
+   exported state) are paged from that retained Evidence. `inspect_apk_signature`
+   records signing-block structure (schemes present; never `verified: true`),
+   `inspect_artifact` inventories APK container entries, and
+   `project_android_application_graph` adds the static application graph.
+   Flutter indicators are derived from detected artifacts. In `deep` profile,
+   REA's resource decoding (Apktool) and JNI/native inspection are enabled as
+   well. JADX supplies class/method decompilation for inspected targets and
+   feature candidates.
+4. **Preserve Evidence.** Each projection keeps its upstream `ev_<64 hex>` ID,
+   producing tool, subject digest, parent references, recorded locations and
+   limitations. Raw provider payloads stay in the producing REA session; only a
+   bounded Evidence index is persisted. Integrity is verified before a report
+   is complete (unresolved Evidence references are reported, expected zero).
+5. **Project and report.** The result is a summary-first dossier: component
+   counts and exported components without permissions, labelled findings
+   (`fact` / `derivation` / `hypothesis` / `unknown`), optional feature
+   candidates, a static provenance graph and explicit coverage/limits. On-demand
+   tools inspect one class or method, trace static references/workflows, search
+   top-level class names and page evidence; `reaforge_report` writes JSON or
+   Markdown with mode `0600` and returns its path, size and SHA-256.
+
+The pipeline never runs the APK, never calls ADB/Frida/JEB from `reaforge_*`
+tools, does not fetch URLs found in an APK, and does not issue vulnerability or
+malware verdicts. Dynamic behavior, reflection, native-only logic and
+obfuscation remain outside static reach; “supported” means candidate code
+exists in the static material, not that it runs.
 
 ## Requirements
 
@@ -158,9 +217,10 @@ irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scrip
 
 The installer opens with a dragon TUI that shows **REAforge**, **Created by
 Mohammed Sayeed**, the package version being installed, and live progress while
-dependencies are installed. On an interactive terminal the dragon line
-animates; redirected/CI output stays plain. Use `--no-tui` to disable colours
-and animation.
+dependencies are installed. On an interactive colour terminal the dragon line
+animates; redirected/non-TTY output stays plain, and the PowerShell installer
+and client menu also stay plain under `CI`. Use `--no-tui` (or
+`REAFORGE_NO_ANIMATION=1`) to disable colours and animation.
 
 Installer options (`bash -s -- <options>` for the curl form):
 
@@ -432,7 +492,7 @@ The JSON report envelope is:
 ```json
 {
   "report_schema_version": "1.0",
-  "generator": { "name": "REAforge", "version": "1.0.0", "static_only": true },
+  "generator": { "name": "REAforge", "version": "1.0.3", "static_only": true },
   "analysis": { "...": "complete persisted analysis record" },
   "dossier": { "...": "full dossier and evidence index" }
 }
@@ -489,7 +549,7 @@ Verified in this workspace:
 
 ```bash
 npm run build
-npm test                     # 93 unit tests, 13 files
+npm test                     # 101 unit tests, 15 files
 npm run test:integration     # 26 real-process integration tests, 4 files
 ```
 

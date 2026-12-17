@@ -12,6 +12,7 @@ import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { isatty } from "node:tty";
 import { fileURLToPath } from "node:url";
 
 const SERVER_KEY = "reaforge";
@@ -457,6 +458,7 @@ function openMenuIO() {
   }
   const input = createReadStream(inputPath, { fd: inputFd });
   const output = createWriteStream(outputPath, { fd: outputFd });
+  output.isTTY = isatty(outputFd);
   input.on("error", () => {});
   output.on("error", () => {});
   let closed = false;
@@ -473,12 +475,8 @@ function openMenuIO() {
   };
 }
 
-const paint = (enabled, code, text) =>
-  enabled ? `\x1b[${code}m${text}\x1b[0m` : text;
-
-function renderMenu(version, color) {
-  const c = (code, text) => paint(color, code, text);
-  const art = `      \\||/       REAforge __VERSION__
+const DRAGON_FRAMES = [
+`      \\||/       REAforge __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -488,8 +486,94 @@ function renderMenu(version, color) {
 <  >      |(,,) )__)
  ||      /    \\)___)\\
  | \\____(      )___) )___
-  \\______(_______;;; __;;;
-`.replace("__VERSION__", version);
+  \\______(_______;;; __;;;`,
+`      \\||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;~`,
+`      \\||/       REAforge __VERSION__
+      |  O___oO~~ Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;~~`,
+`      \\||/       REAforge __VERSION__
+      |  o___oo~* Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;~~`,
+`      \\||/       REAforge __VERSION__
+      |  -___oo  Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;~`,
+`      \\||/       REAforge __VERSION__
+      |  @___oo* Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;`,
+`      \\||/       REAforge __VERSION__
+      |  O___oo~ Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;`,
+`      \\||/       REAforge __VERSION__
+      |  @___oo  Static Android analysis for MCP
+    /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
+   ) /^\\) ^\\/ _)
+   )   /^\\/   _)
+   )   _ /  / _)
+/\\  )/\\/ ||  | )_)
+<  >      |(,,) )__)
+ ||      /    \\)___)\\
+ | \\____(      )___) )___
+  \\______(_______;;; __;;;`,
+];
+
+const paint = (enabled, code, text) =>
+  enabled ? `\x1b[${code}m${text}\x1b[0m` : text;
+
+const MENU_ANIMATION_MS = 80;
+
+function renderMenu(version, color, frame = DRAGON_FRAMES.length - 1) {
+  const c = (code, text) => paint(color, code, text);
+  const art = DRAGON_FRAMES[frame].replace("__VERSION__", version);
   const rows = CLIENTS.map((client, index) => {
     const status = client.detect() ? c("32", "found") : c("2", "not detected");
     return `   ${String(index + 1).padStart(2)}. ${client.label.padEnd(20)} ${status}`;
@@ -507,6 +591,24 @@ function renderMenu(version, color) {
     `    q. ${"Skip for now".padEnd(20)}`,
     "",
   ].join("\n");
+}
+
+async function animateMenu(io, version, color) {
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let previous = renderMenu(version, color, 0);
+  io.output.write("\x1b[?25l");
+  try {
+    io.output.write(previous);
+    for (let frame = 1; frame < DRAGON_FRAMES.length; frame++) {
+      await delay(MENU_ANIMATION_MS);
+      const lines = previous.split("\n").length - 1;
+      const next = renderMenu(version, color, frame);
+      io.output.write(`\x1b[${lines}A\r\x1b[J${next}`);
+      previous = next;
+    }
+  } finally {
+    io.output.write("\x1b[?25h");
+  }
 }
 
 async function ask(rl, prompt, timeoutMs = 0) {
@@ -539,11 +641,22 @@ async function menu() {
     !noColor &&
     process.env.NO_COLOR === undefined &&
     process.env.TERM !== "dumb";
-  const rl = createInterface({ input: io.input, output: io.output, terminal: true });
+  const reduction =
+    process.env.REAFORGE_NO_ANIMATION === "1" || Boolean(process.env.CI);
+  let rl = null;
   let connectMore = true;
+  let firstMenu = true;
   try {
     while (connectMore) {
-      io.output.write(renderMenu(version, color));
+      if (firstMenu && color && !reduction) {
+        await animateMenu(io, version, color);
+      } else {
+        io.output.write(renderMenu(version, color));
+      }
+      firstMenu = false;
+      if (rl === null) {
+        rl = createInterface({ input: io.input, output: io.output, terminal: true });
+      }
       const answer = await ask(rl, "  Select a client [1-8], j, or q: ", 300_000);
       if (answer === null) {
         io.output.write("\n  No selection received; leaving client setup.\n");
@@ -607,7 +720,7 @@ async function menu() {
       }
     }
   } finally {
-    rl.close();
+    rl?.close();
     io.close();
   }
 }

@@ -15,10 +15,16 @@ compile TypeScript from source instead. The exact commands that have been
 executed on this host are listed in
 [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md).
 
-Both installers show a dragon TUI with **REAforge**, **Created by Mohammed
-Sayeed**, the package version being downloaded, and install progress. The
-POSIX installer animates the dragon status line on interactive terminals; use
-`--no-tui` or `REAFORGE_NO_TUI=1` to disable it.
+Both installers and the interactive client setup menu (`reaforge-connect menu`,
+including the post-install menu for npm/pnpm/Bun) show a dragon banner with
+**REAforge**, **Created by Mohammed Sayeed**, and the installed version. On an
+interactive colour terminal the dragon blinks, breathes fire and flicks tail
+sparks across 8 embedded ASCII frames; it prints the final static frame with
+no cursor-control escape codes on non-TTY output, `TERM=dumb`,
+`REAFORGE_NO_ANIMATION=1`, `--no-tui` (POSIX installer/menu), `NO_COLOR`
+(POSIX installer/menu), and in the PowerShell installer or menu also under
+`CI`. Install progress still uses the animated dragon status line on
+interactive POSIX terminals.
 
 After the install finishes, the installer opens an interactive **client setup
 menu**. It shows the dragon banner again, detects installed clients, registers
@@ -64,7 +70,7 @@ Options:
 --combined       register the 302-tool server
 --build          rebuild dist from TypeScript instead of using prebuilt dist
 --no-link        install without creating commands
---no-tui         disable colours and the live dragon status line
+--no-tui         disable colours and animation (static dragon banner/status)
 --no-connect     do not open the interactive client menu after install
 --keep-dev       keep TypeScript/Vitest dependencies after a source build
 ```
@@ -74,7 +80,7 @@ Examples:
 ```bash
 # Install a tagged release to a custom prefix
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
-  | bash -s -- --ref v1.0.1 --home "$HOME/tools/reaforge" --bin-dir "$HOME/.local/bin"
+  | bash -s -- --ref v1.0.3 --home "$HOME/tools/reaforge" --bin-dir "$HOME/.local/bin"
 
 # Combined server, OpenCode
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
@@ -106,7 +112,8 @@ irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scrip
 ```
 
 Options: `-InstallDir`, `-BinDir`, `-Client`, `-Combined`, `-Build`,
-`-NoLink`, `-NoConnect`, `-KeepDev`, `-Branch`, `-Repo`, `-ZipUrl`.
+`-NoLink`, `-NoConnect`, `-KeepDev`, `-Branch`, `-Repo`, `-ZipUrl`. Set
+`REAFORGE_NO_ANIMATION=1` to show the static dragon banner instead of animating.
 
 `-InstallDir` defaults to `%LOCALAPPDATA%\REAforge`; commands go to
 `%LOCALAPPDATA%\REAforge\bin` as `.cmd` wrappers. Add that directory to PATH
@@ -140,7 +147,7 @@ node scripts/connect.mjs doctor
 
 ## Method 4 — npm, directly from GitHub
 
-The registry package is `reaforge`; see Method 5. GitHub-spec installs are
+The registry package is `reaforge-mcp`; see Method 5. GitHub-spec installs are
 supported but depend on the npm version:
 
 ```bash
@@ -158,7 +165,7 @@ Pin a tag:
 
 ```bash
 npm install -g --allow-git=all --install-strategy=shallow --omit=optional \
-  github:Mohammedsayeed-builder/REAforge#v1.0.1
+  github:Mohammedsayeed-builder/REAforge#v1.0.3
 ```
 
 One-off without a global install:
@@ -180,13 +187,13 @@ URL; for the registry package it is the package name:
 
 ```bash
 # registry package
-npm install -g --allow-scripts=reaforge reaforge
+npm install -g --allow-scripts=reaforge-mcp reaforge-mcp
 # npm 12 on ARM64/proot also needs:
-npm install -g --install-strategy=shallow --allow-scripts=reaforge reaforge
+npm install -g --install-strategy=shallow --allow-scripts=reaforge-mcp reaforge-mcp
 
 # local tarball
-npm install -g --allow-scripts=file:/path/to/reaforge-1.0.1.tgz \
-  /path/to/reaforge-1.0.1.tgz
+npm install -g --allow-scripts=file:/path/to/reaforge-mcp-1.0.3.tgz \
+  /path/to/reaforge-mcp-1.0.3.tgz
 ```
 
 If scripts stay blocked, run `reaforge-connect menu` after the install. The
@@ -195,15 +202,15 @@ install itself does not depend on the menu.
 ## Method 5 — npm registry
 
 ```bash
-npm install -g reaforge
+npm install -g reaforge-mcp
 reaforge-connect doctor
 
 # npm 12: allow the post-install client menu
-npm install -g --allow-scripts=reaforge reaforge
+npm install -g --allow-scripts=reaforge-mcp reaforge-mcp
 reaforge-connect menu
 
 # one-off config/diagnostic command
-npx -y -p reaforge reaforge-connect doctor
+npx -y -p reaforge-mcp reaforge-connect doctor
 ```
 
 The `reaforge` binary is an MCP server, not a normal CLI: running it in a
@@ -214,11 +221,12 @@ terminal waits for JSON-RPC on stdin. Point a client at it, or use
 reaforge-connect install opencode
 ```
 
-`reaforge@1.0.1` is live on the npm registry (`latest`). On this ARM64/proot
-host npm 12's default reifier stalls, so the tested install added
-`--install-strategy=shallow`; plain `npm install -g reaforge` is the normal
-form. See [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md) for the executed
-registry commands and cleanup.
+`reaforge-mcp@1.0.3` is live on the npm registry (`latest`). On this
+ARM64/proot host npm 12's default reifier stalls, so the tested install added
+`--install-strategy=shallow` (and `--ignore-scripts` in the headless harness,
+followed by `reaforge-connect menu`); plain `npm install -g reaforge-mcp` is
+the normal form. See [INSTALL-VERIFICATION.md](INSTALL-VERIFICATION.md) for
+the executed registry commands, scripted-menu limitations and cleanup.
 
 ## Method 6 — Bun
 
@@ -230,7 +238,7 @@ reaforge-connect doctor
 Pin a tag:
 
 ```bash
-bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
+bun add -g github:Mohammedsayeed-builder/REAforge#v1.0.3
 ```
 
 Bun prints “Blocked 1 postinstall” for REA's optional `frida` dependency.
@@ -245,9 +253,9 @@ reaforge-connect menu
 Registry package (tested):
 
 ```bash
-bun add -g reaforge
-bunx reaforge
-bunx --package reaforge reaforge-connect doctor
+bun add -g reaforge-mcp
+bunx reaforge-mcp
+bunx --package reaforge-mcp reaforge-connect doctor
 ```
 
 ## Method 7 — pnpm
@@ -263,15 +271,20 @@ post-install menu is skipped. `pnpm approve-builds -g` can allow lifecycle
 scripts for future installs. Pin a tag:
 
 ```bash
-pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.1
+pnpm add -g github:Mohammedsayeed-builder/REAforge#v1.0.3
 ```
 
 Registry package (tested):
 
 ```bash
-pnpm add -g reaforge
-pnpm dlx reaforge
+pnpm add -g reaforge-mcp
+pnpm dlx --package=reaforge-mcp reaforge-connect doctor
 ```
+
+`reaforge-mcp` ships three binaries (`reaforge`, `reaforge-combined`,
+`reaforge-connect`), so `pnpm dlx` needs `--package` plus the binary you want to
+run. Use `pnpm dlx --package=reaforge-mcp reaforge` to start the reader server
+on stdio.
 
 ## Method 8 — Homebrew (macOS, Linuxbrew)
 
@@ -307,7 +320,7 @@ Download a release archive from
 its SHA-256, then:
 
 ```bash
-tar -xzf REAforge-v1.0.1.tar.gz
+tar -xzf REAforge-v1.0.3.tar.gz
 cd REAforge-*
 npm ci --omit=dev --omit=optional
 node scripts/connect.mjs doctor
@@ -365,7 +378,7 @@ command or edit the client config.
 curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash
 
 # npm registry
-npm install -g reaforge@latest
+npm install -g reaforge-mcp@latest
 
 # GitHub spec (npm 12)
 npm install -g --allow-git=all --install-strategy=shallow --omit=optional \
@@ -390,9 +403,9 @@ rm -f ~/.local/bin/reaforge ~/.local/bin/reaforge-combined ~/.local/bin/reaforge
 rm -rf ~/.local/share/reaforge
 
 # Package managers
-npm uninstall -g reaforge
-bun remove -g reaforge
-pnpm remove -g reaforge
+npm uninstall -g reaforge-mcp
+bun remove -g reaforge-mcp
+pnpm remove -g reaforge-mcp
 brew uninstall reaforge && brew untap Mohammedsayeed-builder/reaforge
 ```
 
@@ -406,7 +419,8 @@ Analyses stay in `~/.local/state/reaforge` until you delete them.
 | `Node.js 22+ is required` | Install Node 22.12+ and retry with the new `node` first on PATH. |
 | `EALLOWGIT` from npm 12 | Add `--allow-git=all`; npm 12 blocks git dependencies by default. |
 | npm 12 appears to hang while installing dependencies | On ARM64/proot hosts the default hoisted reifier can stall. Retry with `--install-strategy=shallow`; the tarball then installed and passed `doctor`. |
-| npm 12 does not show the client menu | Install scripts are blocked by default. Add `--allow-scripts=reaforge` (registry) or `--allow-scripts=file:/path/to/reaforge-1.0.1.tgz` (tarball), or run `reaforge-connect menu`. |
+| npm 12 does not show the client menu | Install scripts are blocked by default. Add `--allow-scripts=reaforge-mcp` (registry) or `--allow-scripts=file:/path/to/reaforge-mcp-1.0.3.tgz` (tarball), or run `reaforge-connect menu`. In CI or unattended runs set `CI=1` or `REAFORGE_NO_CONNECT=1`; the post-install menu is interactive. |
+| Dragon animation is not shown | It is automatic on interactive colour TTYs. Static fallback is expected for pipes/CI, `TERM=dumb`, `NO_COLOR`, `--no-tui`, or `REAFORGE_NO_ANIMATION=1`. |
 | pnpm/Bun skips the client menu | They block lifecycle scripts by default. Run `reaforge-connect menu`; pnpm users can also run `pnpm approve-builds -g`. |
 | Client menu says no interactive terminal | Run `reaforge-connect menu` directly in a terminal, or use `reaforge-connect install <client>`. |
 | npm 11 leaves a broken `reaforge-connect` symlink | Use npm 12, the release archive or the registry package. |

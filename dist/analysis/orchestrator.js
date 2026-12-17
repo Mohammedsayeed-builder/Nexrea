@@ -13,8 +13,8 @@ import { AnalysisStore } from "./store.js";
 import { validateApkPath } from "./validate.js";
 import { buildDossier, buildDossierOverview, renderMarkdown } from "./dossier.js";
 import { writeReportFile } from "./report.js";
-export const READER_NAME = "REAforge";
-export const READER_VERSION = "1.0.1";
+import { READER_NAME, READER_VERSION } from "../version.js";
+export { READER_NAME, READER_VERSION };
 const clamp = (value, fallback, min, max) => {
     if (value === undefined || !Number.isFinite(value))
         return fallback;

@@ -3,6 +3,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { CallToolResultSchema, McpError, } from "@modelcontextprotocol/sdk/types.js";
 import { config } from "../config.js";
 import { ReaderError, errorMessage, isReaderError } from "../errors.js";
+import { READER_NAME, READER_VERSION } from "../version.js";
 import { sha256Json } from "../util/hash.js";
 import { isRecord } from "../util/text.js";
 export const TESTED_REA_VERSION = "7.1.0";
@@ -84,7 +85,7 @@ export class ReaMcpClient {
             cwd: this.#config.reaCwd ?? undefined,
             stderr: "inherit",
         });
-        const client = new Client({ name: "REAforge", version: "1.0.1" });
+        const client = new Client({ name: READER_NAME, version: READER_VERSION });
         try {
             await client.connect(transport, { timeout: 90_000 });
             const server = client.getServerVersion();

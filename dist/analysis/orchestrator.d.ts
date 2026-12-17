@@ -3,8 +3,8 @@ import { type CapabilityCheckResult } from "../rea/capabilities.js";
 import { ReaMcpClient } from "../rea/client.js";
 import { AnalysisStore } from "./store.js";
 import type { AnalysisRecord, FeatureAnalysis, Finding, ReaderDiagnostic } from "./types.js";
-export declare const READER_NAME = "REAforge";
-export declare const READER_VERSION = "1.0.1";
+import { READER_NAME, READER_VERSION } from "../version.js";
+export { READER_NAME, READER_VERSION };
 export interface ProgressUpdate {
     readonly progress: number;
     readonly total?: number;

@@ -1,4 +1,5 @@
 import { oneLine } from "../util/text.js";
+import { READER_NAME, READER_VERSION } from "../version.js";
 const integrityOf = (record) => {
     const known = new Set(record.evidence.map((item) => item.evidence_id));
     const referenced = new Set();
@@ -45,8 +46,8 @@ export function buildDossier(record) {
         report_schema_version: "1.0",
         generated_at: new Date().toISOString(),
         generator: {
-            name: "REAforge",
-            version: "1.0.1",
+            name: READER_NAME,
+            version: READER_VERSION,
             static_only: true,
         },
         analysis_id: record.analysis_id,

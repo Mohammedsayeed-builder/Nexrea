@@ -1,4 +1,5 @@
 import { oneLine } from "../util/text.js";
+import { READER_NAME, READER_VERSION } from "../version.js";
 import type {
   AnalysisRecord,
   ComponentRecord,
@@ -108,8 +109,8 @@ export function buildDossier(record: AnalysisRecord): Dossier {
     report_schema_version: "1.0",
     generated_at: new Date().toISOString(),
     generator: {
-      name: "REAforge",
-      version: "1.0.1",
+      name: READER_NAME,
+      version: READER_VERSION,
       static_only: true,
     },
     analysis_id: record.analysis_id,
