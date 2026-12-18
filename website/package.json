@@ -1,0 +1,17 @@
+{
+  "name": "nexrea-website",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Marketing site for Nexrea — built with Three.js and bundled with esbuild.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "media": "node scripts/media.mjs",
+    "preview": "node scripts/serve.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

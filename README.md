@@ -2,6 +2,8 @@
 
 **Static, evidence-led APK understanding over MCP.**
 
+**Website: [mohammedsayeed-builder.github.io/Nexrea](https://mohammedsayeed-builder.github.io/Nexrea/)** — interactive 3D evidence scene, the full 17-tool catalog, demo, install matrix and honest limits.
+
 Nexrea orchestrates the upstream [REA](https://github.com/morluto/rea) MCP
 server instead of reimplementing decompilation. It turns REA Evidence into
 bounded, summary-first, provenance-preserving analysis, findings, features,

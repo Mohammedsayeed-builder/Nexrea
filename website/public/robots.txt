@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohammedsayeed-builder.github.io/Nexrea/sitemap.xml

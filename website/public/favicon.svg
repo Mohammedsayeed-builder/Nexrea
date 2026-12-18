@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nexrea">
+  <defs>
+    <linearGradient id="g" x1="20" y1="21" x2="44" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7CF5CF"/>
+      <stop offset="1" stop-color="#FFB26B"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop stop-color="#102622"/>
+      <stop offset="1" stop-color="#050808"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M32 7.5 53.5 19.75v24.5L32 56.5 10.5 44.25v-24.5L32 7.5Z" fill="none" stroke="#EAF7F1" stroke-opacity=".42" stroke-width="1.6"/>
+  <path d="M21 43V21l22 22V21" fill="none" stroke="url(#g)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#EAF7F1" stroke-opacity=".16" stroke-width="1" stroke-dasharray="2.4 8.6"/>
+</svg>
