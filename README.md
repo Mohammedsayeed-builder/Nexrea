@@ -1,8 +1,12 @@
 # Nexrea
 
+[![Open the Nexrea website — interactive 3D evidence lab](https://img.shields.io/badge/OPEN_THE_WEBSITE-3D_EVIDENCE_LAB-7CF5CF?style=for-the-badge&labelColor=08110F)](https://mohammedsayeed-builder.github.io/Nexrea/)
+
 **Static, evidence-led APK understanding over MCP.**
 
-**Website: [mohammedsayeed-builder.github.io/Nexrea](https://mohammedsayeed-builder.github.io/Nexrea/)** — interactive 3D evidence scene, the full 17-tool catalog, demo, install matrix and honest limits.
+> **Start at the website:** [**mohammedsayeed-builder.github.io/Nexrea**](https://mohammedsayeed-builder.github.io/Nexrea/) — interactive 3D evidence scene, the full 17-tool catalog, the 96-second demo, the install matrix and the honest limits. GitHub cannot auto-redirect a repository page, so this badge, the link below and the **Website** link in the About panel are the direct routes.
+
+**Website: [mohammedsayeed-builder.github.io/Nexrea](https://mohammedsayeed-builder.github.io/Nexrea/)** — deployed from this repository with GitHub Pages.
 
 Nexrea orchestrates the upstream [REA](https://github.com/morluto/rea) MCP
 server instead of reimplementing decompilation. It turns REA Evidence into
