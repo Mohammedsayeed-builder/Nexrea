@@ -10,8 +10,8 @@ const bundle = createReaderServer(service, config);
 const transport = new StdioServerTransport();
 
 await bundle.server.connect(transport);
-installShutdown({ server: bundle.server, service, label: "REAforge" });
+installShutdown({ server: bundle.server, service, label: "Nexrea" });
 
 console.error(
-  `[REAforge] ready: ${bundle.tools.length} reader tools, state=${config.stateDir}, reports=${config.reportsDir}`,
+  `[Nexrea] ready: ${bundle.tools.length} reader tools, state=${config.stateDir}, reports=${config.reportsDir}`,
 );

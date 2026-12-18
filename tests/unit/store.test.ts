@@ -10,7 +10,7 @@ import { record } from "./fixtures.js";
 const directories: string[] = [];
 
 async function temporaryConfig(): Promise<ReaderConfig> {
-  const directory = await mkdtemp(join(tmpdir(), "reaforge-store-"));
+  const directory = await mkdtemp(join(tmpdir(), "nexrea-store-"));
   directories.push(directory);
   return {
     stateDir: join(directory, "state"),
@@ -57,16 +57,16 @@ describe("AnalysisStore", () => {
     const config = await temporaryConfig();
     const store = new AnalysisStore({ config });
     const older = record({
-      analysis_id: "reaforge_00000000000000000000000000000001",
+      analysis_id: "nexrea_00000000000000000000000000000001",
       updated_at: "2026-01-01T00:00:00.000Z",
     });
     const newer = record({
-      analysis_id: "reaforge_00000000000000000000000000000002",
+      analysis_id: "nexrea_00000000000000000000000000000002",
       updated_at: "2026-02-01T00:00:00.000Z",
     });
     await store.save(older);
     await store.save(newer);
-    await writeFile(join(config.stateDir, "reaforge_00000000000000000000000000000003.json"), "{not json");
+    await writeFile(join(config.stateDir, "nexrea_00000000000000000000000000000003.json"), "{not json");
 
     const listed = await new AnalysisStore({ config }).list(10);
     expect(listed.map((item) => item.analysis_id)).toEqual([
@@ -75,14 +75,14 @@ describe("AnalysisStore", () => {
     ]);
     expect(await new AnalysisStore({ config }).has(older.analysis_id)).toBe(true);
     expect(
-      await new AnalysisStore({ config }).has("reaforge_00000000000000000000000000000009"),
+      await new AnalysisStore({ config }).has("nexrea_00000000000000000000000000000009"),
     ).toBe(false);
   });
 
   it("rejects path traversal and invalid ids before touching the filesystem", async () => {
     const config = await temporaryConfig();
     const store = new AnalysisStore({ config });
-    for (const id of ["../etc/passwd", "reaforge_short", "reaforge_../../x", "reaforge_" + "z".repeat(32)]) {
+    for (const id of ["../etc/passwd", "nexrea_short", "nexrea_../../x", "nexrea_" + "z".repeat(32)]) {
       await expect(store.get(id)).rejects.toMatchObject({
         code: "READER_ANALYSIS_NOT_FOUND",
       });
@@ -97,7 +97,7 @@ describe("AnalysisStore", () => {
     const config = await temporaryConfig();
     const store = new AnalysisStore({ config });
     await store.ensureDirectories();
-    const id = "reaforge_00000000000000000000000000000004";
+    const id = "nexrea_00000000000000000000000000000004";
     await writeFile(join(config.stateDir, `${id}.json`), JSON.stringify({ analysis_id: "other" }));
     await expect(store.get(id)).rejects.toThrowError(ReaderError);
     await expect(store.get(id)).rejects.toMatchObject({ code: "READER_ANALYSIS_NOT_FOUND" });

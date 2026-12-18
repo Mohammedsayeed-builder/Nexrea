@@ -1,2 +1,2 @@
-export declare const READER_NAME = "REAforge";
-export declare const READER_VERSION = "1.0.3";
+export declare const READER_NAME = "Nexrea";
+export declare const READER_VERSION = "2.0.0";

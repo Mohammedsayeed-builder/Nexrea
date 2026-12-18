@@ -20,22 +20,22 @@ function frameTexts(source: string, pattern: RegExp): string[] {
 describe("installer dragon animation", () => {
   it.each(installers)("%s embeds all 8 dragon frames", (_name, source) => {
     expect(source).toMatch(/dragon_?frames/iu);
-    expect(source.match(/REAforge __VERSION__/gu)).toHaveLength(8);
+    expect(source.match(/Nexrea __VERSION__/gu)).toHaveLength(8);
     expect(source).toContain("Static Android analysis for MCP");
     expect(source).toContain("Created by Mohammed Sayeed");
   });
 
   it("keeps every frame at the same 11-line height and 52-column width", () => {
-    const frames = frameTexts(installSh, /\n'([^']*REAforge __VERSION__[^']*)'/gu);
+    const frames = frameTexts(installSh, /\n'([^']*Nexrea __VERSION__[^']*)'/gu);
     expect(frames).toHaveLength(8);
     for (const frame of frames) {
       const lines = frame.split("\n");
       expect(lines).toHaveLength(11);
-      expect(lines[0]).toContain("REAforge __VERSION__");
+      expect(lines[0]).toContain("Nexrea __VERSION__");
       expect(lines[1]).toContain("Static Android analysis for MCP");
       expect(lines[10]).toContain("\\______(_______;;; __;;;");
       for (const line of lines) {
-        expect(line.replaceAll("__VERSION__", "1.0.3").length).toBeLessThanOrEqual(52);
+        expect(line.replaceAll("__VERSION__", "2.0.0").length).toBeLessThanOrEqual(52);
       }
     }
     expect(frames[0]).toBe(frames[7]);
@@ -44,17 +44,17 @@ describe("installer dragon animation", () => {
 
   it("keeps every PowerShell frame at the same 11-line height and 52-column width", () => {
     const frames = frameTexts(installPs1, /@'\r?\n([\s\S]*?)\r?\n'@/gu).filter((frame) =>
-      frame.includes("REAforge __VERSION__"),
+      frame.includes("Nexrea __VERSION__"),
     );
     expect(frames).toHaveLength(8);
     for (const frame of frames) {
       const lines = frame.split(/\r?\n/u);
       expect(lines).toHaveLength(11);
-      expect(lines[0]).toContain("REAforge __VERSION__");
+      expect(lines[0]).toContain("Nexrea __VERSION__");
       expect(lines[1]).toContain("Static Android analysis for MCP");
       expect(lines[10]).toContain("\\______(_______;;; __;;;");
       for (const line of lines) {
-        expect(line.replaceAll("__VERSION__", "1.0.3").length).toBeLessThanOrEqual(52);
+        expect(line.replaceAll("__VERSION__", "2.0.0").length).toBeLessThanOrEqual(52);
       }
     }
     expect(frames[0]).toBe(frames[7]);
@@ -62,16 +62,16 @@ describe("installer dragon animation", () => {
   });
 
   it("keeps every JavaScript menu frame at the same 11-line height and 52-column width", () => {
-    const frames = frameTexts(connectMjs, /`([^`]*REAforge __VERSION__[^`]*)`/gu);
+    const frames = frameTexts(connectMjs, /`([^`]*Nexrea __VERSION__[^`]*)`/gu);
     expect(frames).toHaveLength(8);
     for (const frame of frames) {
       const lines = frame.split("\n");
       expect(lines).toHaveLength(11);
-      expect(lines[0]).toContain("REAforge __VERSION__");
+      expect(lines[0]).toContain("Nexrea __VERSION__");
       expect(lines[1]).toContain("Static Android analysis for MCP");
       expect(lines[10]).toContain("\\______(_______;;; __;;;");
       for (const line of lines) {
-        const rendered = line.replaceAll("__VERSION__", "1.0.3").replaceAll("\\\\", "\\");
+        const rendered = line.replaceAll("__VERSION__", "2.0.0").replaceAll("\\\\", "\\");
         expect(rendered.length).toBeLessThanOrEqual(52);
       }
     }
@@ -81,7 +81,7 @@ describe("installer dragon animation", () => {
 
   it("has a 7-state animation cycle with static start/end frames", () => {
     for (const [, source] of installers) {
-      expect(source).toContain("REAFORGE_NO_ANIMATION");
+      expect(source).toContain("NEXREA_NO_ANIMATION");
     }
     expect(installSh).toContain("[ -t 1 ]");
     expect(installSh).toContain("NO_COLOR");

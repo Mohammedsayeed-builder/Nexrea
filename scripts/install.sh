@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
 #
-# REAforge installer — downloads the repository source, builds it, and links
+# Nexrea installer — downloads the repository source, builds it, and links
 # the MCP servers plus the client-connector into a local bin directory.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --client opencode
 #
 # Re-running the installer replaces the managed install directory. Analyses
-# live in ~/.local/state/reaforge and are never touched.
+# live in ~/.local/state/nexrea and are never touched.
 set -euo pipefail
 
-REPO="${REAFORGE_REPO:-Mohammedsayeed-builder/REAforge}"
-REF="${REAFORGE_REF:-main}"
-INSTALL_DIR="${REAFORGE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/reaforge}"
-BIN_DIR="${REAFORGE_BIN_DIR:-$HOME/.local/bin}"
-CLIENT="${REAFORGE_CLIENT:-}"
-COMBINED="${REAFORGE_COMBINED:-0}"
-BUILD="${REAFORGE_BUILD:-0}"
+REPO="${NEXREA_REPO:-Mohammedsayeed-builder/Nexrea}"
+REF="${NEXREA_REF:-main}"
+INSTALL_DIR="${NEXREA_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/nexrea}"
+BIN_DIR="${NEXREA_BIN_DIR:-$HOME/.local/bin}"
+CLIENT="${NEXREA_CLIENT:-}"
+COMBINED="${NEXREA_COMBINED:-0}"
+BUILD="${NEXREA_BUILD:-0}"
 KEEP_DEV=0
 LINK=1
-NO_TUI="${REAFORGE_NO_TUI:-0}"
-NO_CONNECT="${REAFORGE_NO_CONNECT:-0}"
-MARKER=".reaforge-install"
+NO_TUI="${NEXREA_NO_TUI:-0}"
+NO_CONNECT="${NEXREA_NO_CONNECT:-0}"
+MARKER=".nexrea-install"
 
-say() { printf '[REAforge] %s\n' "$*"; }
-fail() { printf '[REAforge] error: %s\n' "$*" >&2; exit 1; }
+say() { printf '[Nexrea] %s\n' "$*"; }
+fail() { printf '[Nexrea] error: %s\n' "$*" >&2; exit 1; }
 note() { printf '  %s•%s %s\n' "$C_DIM" "$C_RESET" "$*"; }
 
 DRAGON_LINES=11
 DRAGON_FRAMES=(
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -41,7 +41,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -52,7 +52,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;~'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  O___oO~~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -63,7 +63,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;~~'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  o___oo~* Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -74,7 +74,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;~~'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  -___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -85,7 +85,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;~'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  @___oo* Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -96,7 +96,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -107,7 +107,7 @@ DRAGON_FRAMES=(
  ||      /    \)___)\
  | \____(      )___) )___
   \______(_______;;; __;;;'
-'      \||/       REAforge __VERSION__
+'      \||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -121,7 +121,7 @@ DRAGON_FRAMES=(
 )
 
 tui_intro() {
-  printf '\n  %s\\||/%s  %sREAforge%s %sinstaller%s\n' \
+  printf '\n  %s\\||/%s  %sNexrea%s %sinstaller%s\n' \
     "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
   printf '        %sCreated by Mohammed Sayeed%s\n' "$C_MAGENTA" "$C_RESET"
   printf '  %s@%s  %s%s%s\n\n' "$C_GREEN" "$C_RESET" "$C_DIM" "$REPO@$REF" "$C_RESET"
@@ -138,7 +138,7 @@ draw_dragon_frame() {
 tui_banner() {
   local i last art
   last=$(( ${#DRAGON_FRAMES[@]} - 1 ))
-  if [ "$ANIMATE" -eq 1 ] && [ "${REAFORGE_NO_ANIMATION:-0}" != "1" ]; then
+  if [ "$ANIMATE" -eq 1 ] && [ "${NEXREA_NO_ANIMATION:-0}" != "1" ]; then
     for ((i = 0; i <= last; i++)); do
       draw_dragon_frame "${DRAGON_FRAMES[$i]}"
       if [ "$i" -lt "$last" ]; then
@@ -199,10 +199,10 @@ run_step() {
 
 usage() {
   cat <<'EOF'
-REAforge installer
+Nexrea installer
 
 Options:
-  --home DIR        Install directory (default: $XDG_DATA_HOME/reaforge or ~/.local/share/reaforge)
+  --home DIR        Install directory (default: $XDG_DATA_HOME/nexrea or ~/.local/share/nexrea)
   --bin-dir DIR     Command directory (default: ~/.local/bin)
   --ref REF         Git branch or tag to install (default: main)
   --client NAME     Register a client after install: opencode, claude, cursor,
@@ -216,19 +216,19 @@ Options:
   -h, --help        Show this help
 
 Environment:
-  REAFORGE_REPO     GitHub owner/repo override
-  REAFORGE_REF      Branch or tag (same as --ref)
-  REAFORGE_HOME     Install directory
-  REAFORGE_BIN_DIR  Command directory
-  REAFORGE_CLIENT   Client to register (same as --client)
-  REAFORGE_COMBINED=1
-  REAFORGE_BUILD=1  Same as --build
-  REAFORGE_NO_TUI=1 Same as --no-tui
-  REAFORGE_NO_ANIMATION=1
+  NEXREA_REPO     GitHub owner/repo override
+  NEXREA_REF      Branch or tag (same as --ref)
+  NEXREA_HOME     Install directory
+  NEXREA_BIN_DIR  Command directory
+  NEXREA_CLIENT   Client to register (same as --client)
+  NEXREA_COMBINED=1
+  NEXREA_BUILD=1  Same as --build
+  NEXREA_NO_TUI=1 Same as --no-tui
+  NEXREA_NO_ANIMATION=1
                     Show the static dragon banner instead of animating it
-  REAFORGE_NO_CONNECT=1
+  NEXREA_NO_CONNECT=1
                     Same as --no-connect
-  REAFORGE_TARBALL  Local tarball or URL instead of GitHub
+  NEXREA_TARBALL  Local tarball or URL instead of GitHub
 EOF
 }
 
@@ -297,38 +297,38 @@ download() {
   elif command -v wget >/dev/null 2>&1; then
     wget -qO "$out" "$url"
   else
-    fail "curl or wget is required to download REAforge."
+    fail "curl or wget is required to download Nexrea."
   fi
 }
 
 fetch_archive() {
-  if [ -n "${REAFORGE_TARBALL:-}" ]; then
-    if [ -f "$REAFORGE_TARBALL" ]; then
-      cp "$REAFORGE_TARBALL" "$ARCHIVE"
+  if [ -n "${NEXREA_TARBALL:-}" ]; then
+    if [ -f "$NEXREA_TARBALL" ]; then
+      cp "$NEXREA_TARBALL" "$ARCHIVE"
     else
-      download "$REAFORGE_TARBALL" "$ARCHIVE"
+      download "$NEXREA_TARBALL" "$ARCHIVE"
     fi
   else
     download "https://codeload.github.com/$REPO/tar.gz/$REF" "$ARCHIVE"
   fi
 }
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/reaforge-install.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nexrea-install.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 ARCHIVE="$TMP_DIR/source.tar.gz"
 STAGE="$TMP_DIR/source"
 mkdir -p "$STAGE"
 
 tui_intro
-run_step "Downloading REAforge source" fetch_archive
+run_step "Downloading Nexrea source" fetch_archive
 
 tar -xzf "$ARCHIVE" -C "$STAGE" --strip-components=1
-[ -f "$STAGE/package.json" ] || fail "the downloaded archive does not look like REAforge (package.json missing)."
+[ -f "$STAGE/package.json" ] || fail "the downloaded archive does not look like Nexrea (package.json missing)."
 [ -f "$STAGE/package-lock.json" ] || fail "package-lock.json is missing from the archive; refusing an unpinned install."
-grep -Eq '"name": "(reaforge|reaforge-mcp)"' "$STAGE/package.json" || fail "the archive is not the REAforge package."
+grep -Eq '"name": "(nexrea|nexrea-mcp)"' "$STAGE/package.json" || fail "the archive is not the Nexrea package."
 
 PKG_VERSION="$(sed -n 's/^[[:space:]]*"version": "\([^"]*\)".*/\1/p' "$STAGE/package.json" | head -n 1)"
-[ -n "$PKG_VERSION" ] || fail "could not read the REAforge version from package.json."
+[ -n "$PKG_VERSION" ] || fail "could not read the Nexrea version from package.json."
 
 TUI_ACTION="Install"
 if [ -f "$INSTALL_DIR/$MARKER" ]; then
@@ -347,7 +347,7 @@ if [ -f "$INSTALL_DIR/$MARKER" ]; then
   find "$INSTALL_DIR" -mindepth 1 -maxdepth 1 ! -name "$MARKER" -exec rm -rf {} +
 fi
 cp -R "$STAGE/." "$INSTALL_DIR/"
-printf 'REAforge managed install. Re-run scripts/install.sh to replace it.\n' > "$INSTALL_DIR/$MARKER"
+printf 'Nexrea managed install. Re-run scripts/install.sh to replace it.\n' > "$INSTALL_DIR/$MARKER"
 
 HAVE_DIST=0
 if [ "$BUILD" -eq 0 ] && [ -f "$INSTALL_DIR/dist/server/reader-main.js" ] && [ -f "$INSTALL_DIR/dist/server/combined-main.js" ]; then
@@ -393,27 +393,27 @@ write_wrapper() {
 
 if [ "$LINK" -eq 1 ]; then
   mkdir -p "$BIN_DIR"
-  write_wrapper "reaforge" "$INSTALL_DIR/dist/server/reader-main.js"
-  write_wrapper "reaforge-combined" "$INSTALL_DIR/dist/server/combined-main.js"
-  write_wrapper "reaforge-connect" "$INSTALL_DIR/scripts/connect.mjs"
-  note "Commands: $BIN_DIR/reaforge, reaforge-combined, reaforge-connect"
+  write_wrapper "nexrea" "$INSTALL_DIR/dist/server/reader-main.js"
+  write_wrapper "nexrea-combined" "$INSTALL_DIR/dist/server/combined-main.js"
+  write_wrapper "nexrea-connect" "$INSTALL_DIR/scripts/connect.mjs"
+  note "Commands: $BIN_DIR/nexrea, nexrea-combined, nexrea-connect"
   case ":$PATH:" in
     *":$BIN_DIR:"*) ;;
     *) note "Add $BIN_DIR to PATH: export PATH=\"$BIN_DIR:\$PATH\"" ;;
   esac
 fi
 
-printf '\n  %s\\||/%s  %sREAforge %s%s installed%s\n' \
+printf '\n  %s\\||/%s  %sNexrea %s%s installed%s\n' \
   "$C_CYAN" "$C_RESET" "$C_BOLD" "$C_GREEN" "$PKG_VERSION" "$C_RESET"
 printf '        %sCreated by Mohammed Sayeed%s\n' "$C_MAGENTA" "$C_RESET"
 printf '  %sLocation%s  %s\n\n' "$C_DIM" "$C_RESET" "$INSTALL_DIR"
 if [ -n "$CLIENT" ]; then
-  CONNECT="$BIN_DIR/reaforge-connect"
+  CONNECT="$BIN_DIR/nexrea-connect"
   [ -x "$CONNECT" ] || fail "cannot register $CLIENT because --no-link was used."
   set -- install "$CLIENT"
   [ "$COMBINED" = "1" ] && set -- "$@" --combined
   if [ "$COMBINED" = "1" ]; then
-    REAFORGE_COMBINED=1 "$CONNECT" "$@"
+    NEXREA_COMBINED=1 "$CONNECT" "$@"
   else
     "$CONNECT" "$@"
   fi
@@ -422,19 +422,19 @@ else
   [ "$COMBINED" = "1" ] && mode="combined (302 tools)"
   note "Mode for registration: $mode"
   if [ "$LINK" -eq 1 ] && [ "$NO_CONNECT" != "1" ] && [ -z "${CI:-}" ]; then
-    CONNECT="$BIN_DIR/reaforge-connect"
+    CONNECT="$BIN_DIR/nexrea-connect"
     if [ -x "$CONNECT" ]; then
       note "Starting the client setup menu"
       menu_args=(menu)
       [ "$COMBINED" = "1" ] && menu_args+=(--combined)
       if [ "$COMBINED" = "1" ]; then
-        REAFORGE_COMBINED=1 "$CONNECT" "${menu_args[@]}" || true
+        NEXREA_COMBINED=1 "$CONNECT" "${menu_args[@]}" || true
       else
         "$CONNECT" "${menu_args[@]}" || true
       fi
     fi
   fi
-  note "Next: reaforge-connect doctor"
-  note "      reaforge-connect menu             # choose a client and connect it"
-  note "      reaforge-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
+  note "Next: nexrea-connect doctor"
+  note "      nexrea-connect menu             # choose a client and connect it"
+  note "      nexrea-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
 fi

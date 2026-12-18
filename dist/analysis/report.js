@@ -2,7 +2,7 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ReaderError, errorMessage } from "../errors.js";
 export async function writeReportFile(options) {
-    if (!/^reaforge_[0-9a-f]{32}$/u.test(options.analysisId)) {
+    if (!/^nexrea_[0-9a-f]{32}$/u.test(options.analysisId)) {
         throw new ReaderError("REPORT_EXPORT_FAILED", "Invalid analysis id for report export.");
     }
     await mkdir(options.reportsDir, { recursive: true, mode: 0o700 });
@@ -16,7 +16,7 @@ export async function writeReportFile(options) {
     catch (error) {
         throw new ReaderError("REPORT_EXPORT_FAILED", `Could not write report ${path}: ${errorMessage(error)}`, {
             details: { path, analysis_id: options.analysisId },
-            remediation: "Check that REAFORGE_REPORTS_DIR is writable.",
+            remediation: "Check that NEXREA_REPORTS_DIR is writable.",
             cause: error,
         });
     }

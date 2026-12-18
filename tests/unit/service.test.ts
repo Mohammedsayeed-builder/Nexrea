@@ -16,7 +16,7 @@ async function setup(): Promise<{
   service: ReaderService;
   id: string;
 }> {
-  const directory = await mkdtemp(join(tmpdir(), "reaforge-service-"));
+  const directory = await mkdtemp(join(tmpdir(), "nexrea-service-"));
   directories.push(directory);
   const config: ReaderConfig = {
     stateDir: join(directory, "state"),
@@ -34,7 +34,7 @@ async function setup(): Promise<{
   const store = new AnalysisStore({ config });
   const service = new ReaderService({ config, store });
   await store.save(recordFixture());
-  return { config, store, service, id: "reaforge_0123456789abcdef0123456789abcdef" };
+  return { config, store, service, id: "nexrea_0123456789abcdef0123456789abcdef" };
 }
 
 function recordFixture() {
@@ -69,7 +69,7 @@ function recordFixture() {
     limitations: [],
   };
   return record({
-    analysis_id: "reaforge_0123456789abcdef0123456789abcdef",
+    analysis_id: "nexrea_0123456789abcdef0123456789abcdef",
     findings: [
       finding({ review_priority: "low", title: "Low finding", category: "permission" }),
       finding({ review_priority: "high", title: "High finding", category: "attack-surface" }),
@@ -237,7 +237,7 @@ describe("ReaderService read APIs", () => {
     expect((classes.classes as readonly { class_name: string }[])[0]?.class_name).toBe(
       "com.example.app.MainActivity",
     );
-    await expect(service.summary("reaforge_" + "0".repeat(32))).rejects.toMatchObject({
+    await expect(service.summary("nexrea_" + "0".repeat(32))).rejects.toMatchObject({
       code: "READER_ANALYSIS_NOT_FOUND",
     });
   });

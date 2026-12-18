@@ -275,7 +275,7 @@ export function buildDossierOverview(dossier) {
                 declaration_coverage: component.declaration_coverage,
                 evidence_id: component.evidence_id,
             })),
-            note: "Sample only. Use reaforge_components for the complete pageable component projection.",
+            note: "Sample only. Use nexrea_components for the complete pageable component projection.",
         },
         permissions: dossier.permissions.slice(0, 100),
         resources: dossier.resources === null
@@ -326,7 +326,7 @@ export function buildDossierOverview(dossier) {
         })),
         integrity: dossier.integrity,
         disclaimer: dossier.disclaimer,
-        overview_note: "Summary-first dossier overview. Use reaforge_components, reaforge_findings, reaforge_evidence, reaforge_graph or reaforge_report with format=json for the full persisted evidence.",
+        overview_note: "Summary-first dossier overview. Use nexrea_components, nexrea_findings, nexrea_evidence, nexrea_graph or nexrea_report with format=json for the full persisted evidence.",
     };
 }
 const escapeCell = (value) => String(value ?? "—")

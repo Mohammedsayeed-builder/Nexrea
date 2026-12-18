@@ -107,7 +107,7 @@ export class AnalysisDraft {
   }) {
     this.#config = options.config ?? config;
     const record = options.record;
-    this.analysis_id = record?.analysis_id ?? newId("reaforge");
+    this.analysis_id = record?.analysis_id ?? newId("nexrea");
     this.created_at = record?.created_at ?? new Date().toISOString();
     this.updated_at = record?.updated_at ?? this.created_at;
     this.profile = record?.profile ?? options.profile;

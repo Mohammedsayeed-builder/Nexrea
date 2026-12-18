@@ -13,7 +13,7 @@ let cleanup: (() => Promise<void>) | null = null;
 
 beforeAll(async () => {
   assertFixturesPresent();
-  const root = await temporaryDirectory("reaforge-int-caps");
+  const root = await temporaryDirectory("nexrea-int-caps");
   cleanup = async () => {
     const { rm } = await import("node:fs/promises");
     await rm(root, { recursive: true, force: true });
@@ -34,24 +34,24 @@ describe("reader server capabilities (real REA process)", () => {
     const listed = await client!.listTools();
     const names = listed.tools.map((tool) => tool.name).sort();
     expect(names).toHaveLength(17);
-    expect(names.every((name) => name.startsWith("reaforge_"))).toBe(true);
+    expect(names.every((name) => name.startsWith("nexrea_"))).toBe(true);
     expect(names).toEqual(
       expect.arrayContaining([
-        "reaforge_analyze",
-        "reaforge_capabilities",
-        "reaforge_components",
-        "reaforge_evidence",
-        "reaforge_findings",
-        "reaforge_graph",
-        "reaforge_inspect_class",
-        "reaforge_inspect_method",
-        "reaforge_investigate_feature",
-        "reaforge_list_analyses",
-        "reaforge_report",
-        "reaforge_search",
-        "reaforge_summary",
-        "reaforge_trace_references",
-        "reaforge_trace_workflow",
+        "nexrea_analyze",
+        "nexrea_capabilities",
+        "nexrea_components",
+        "nexrea_evidence",
+        "nexrea_findings",
+        "nexrea_graph",
+        "nexrea_inspect_class",
+        "nexrea_inspect_method",
+        "nexrea_investigate_feature",
+        "nexrea_list_analyses",
+        "nexrea_report",
+        "nexrea_search",
+        "nexrea_summary",
+        "nexrea_trace_references",
+        "nexrea_trace_workflow",
       ]),
     );
     for (const tool of listed.tools) {
@@ -59,18 +59,18 @@ describe("reader server capabilities (real REA process)", () => {
       expect(tool.inputSchema).toMatchObject({ type: "object" });
       expect(tool.annotations?.openWorldHint).toBe(false);
     }
-    const analyze = listed.tools.find((tool) => tool.name === "reaforge_analyze");
+    const analyze = listed.tools.find((tool) => tool.name === "nexrea_analyze");
     expect(analyze?.annotations).toMatchObject({
       readOnlyHint: false,
       destructiveHint: false,
     });
-    const capabilities = listed.tools.find((tool) => tool.name === "reaforge_capabilities");
+    const capabilities = listed.tools.find((tool) => tool.name === "nexrea_capabilities");
     expect(capabilities?.annotations).toMatchObject({ readOnlyHint: true });
   });
 
   it("reports live REA identity, compatibility, providers and bounded output", async () => {
     const result = await client!.callTool(
-      { name: "reaforge_capabilities", arguments: {} },
+      { name: "nexrea_capabilities", arguments: {} },
       undefined,
       { timeout: 180_000 },
     );
@@ -92,7 +92,7 @@ describe("reader server capabilities (real REA process)", () => {
     );
     expect(providers.find((provider) => provider.id === "apktool")?.status).toBe("ready");
     expect(payload.reader).toMatchObject({
-      name: "REAforge",
+      name: "Nexrea",
       static_only: true,
       tested_rea_version: "7.1.0",
     });
@@ -103,7 +103,7 @@ describe("reader server capabilities (real REA process)", () => {
 
   it("lists no analyses in a fresh state directory", async () => {
     const result = await client!.callTool(
-      { name: "reaforge_list_analyses", arguments: {} },
+      { name: "nexrea_list_analyses", arguments: {} },
       undefined,
       { timeout: 60_000 },
     );

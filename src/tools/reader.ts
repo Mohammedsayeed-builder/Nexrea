@@ -79,8 +79,8 @@ const annotations = (options: {
 export function readerToolDefinitions(service: ReaderService): readonly ReaderTool[] {
   return [
     {
-      name: "reaforge_capabilities",
-      title: "REAforge Capabilities",
+      name: "nexrea_capabilities",
+      title: "Nexrea Capabilities",
       description:
         "Connect to the configured REA MCP server, report its identity and full tool count, verify the required Android tool contracts, and report provider readiness (JADX, Apktool, Flutter, signature, JNI). This tool does not open or analyze an APK. Static-only reader: device/runtime tools are never invoked automatically.",
       inputSchema: toJsonSchema(capabilitiesInput),
@@ -94,10 +94,10 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_list_analyses",
-      title: "List REAforge Analyses",
+      name: "nexrea_list_analyses",
+      title: "List Nexrea Analyses",
       description:
-        "List persisted REAforge analyses in the configured state directory, newest first. Returns compact summaries only; use reaforge_summary for one analysis.",
+        "List persisted Nexrea analyses in the configured state directory, newest first. Returns compact summaries only; use nexrea_summary for one analysis.",
       inputSchema: toJsonSchema(listAnalysesInput),
       annotations: annotations({ readOnly: true, idempotent: true }),
       handler: async (args) => {
@@ -106,7 +106,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_analyze",
+      name: "nexrea_analyze",
       title: "Analyze an APK (static only)",
       description:
         "Admit a caller-selected APK, verify ZIP structure and SHA-256, then run a bounded static analysis through REA: package/manifest facts, paged components, signing-block structure, artifact inventory, application graph, Flutter indicators, optional resources/JNI, and an optional feature-question investigation. Every upstream Evidence ID, subject digest, limitation and coverage boundary is preserved. The APK is never executed and no device is contacted. Long-running; supports MCP progress and cancellation. Returns a summary and analysis_id for paging.",
@@ -149,7 +149,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_summary",
+      name: "nexrea_summary",
       title: "APK Analysis Summary",
       description:
         "Return a compact, summary-first view of one persisted analysis: target digest, REA identity, package facts, coverage states, counts, top findings, unknowns, limits and next investigations. Use this before paging detailed tools.",
@@ -161,7 +161,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_components",
+      name: "nexrea_components",
       title: "Page APK Components",
       description:
         "Page projected manifest component declarations with kind, exported/exported-default, permission, authorities, actions and intent-filter data. Supports case-insensitive name/authority search and filters. Coverage and page totals are explicit; an omitted component is not proof of absence.",
@@ -182,7 +182,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_findings",
+      name: "nexrea_findings",
       title: "APK Findings and Observations",
       description:
         "Page findings labelled as fact, derivation, hypothesis or unknown, with confidence, review priority, Evidence IDs and limitations. Includes observations, unknowns and next investigations. Findings are review aids, not vulnerability or malware verdicts.",
@@ -203,7 +203,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_features",
+      name: "nexrea_features",
       title: "APK Feature Investigations",
       description:
         "Page static feature investigations recorded for an analysis. Each feature contains its query terms, candidate classes with scores and matched terms, inspected method Evidence, status supported/weak/unknown, limitations and next investigations. Supported means candidate code exists, never that the feature runs.",
@@ -219,7 +219,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_evidence",
+      name: "nexrea_evidence",
       title: "APK Evidence Index",
       description:
         "Page stored Evidence references with upstream Evidence IDs, producing tool, provider/version, subject SHA-256, parent Evidence ID, authority, confidence, locations and limitations. Also reports integrity: referenced IDs that do not resolve in the stored index. Raw upstream payloads remain in the REA session; this reader stores bounded references, not unbounded raw bodies.",
@@ -236,7 +236,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_graph",
+      name: "nexrea_graph",
       title: "Page Static Provenance Graph",
       description:
         "Page the reader's provenance-aware static graph: app, components, permissions, intent actions, classes, methods, native libraries, DEX entries, signers, feature nodes and URL string-literal endpoints. Every edge carries status, confidence, Evidence IDs and limitations. Runtime calls, reflection and dynamic dispatch are not inferred.",
@@ -256,10 +256,10 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_classes",
+      name: "nexrea_classes",
       title: "List Inspected Classes",
       description:
-        "List only the classes, methods and reference traces explicitly inspected for this analysis, with their Evidence IDs. Absence from this list is not absence from the APK. Use reaforge_search to discover uninspected class names.",
+        "List only the classes, methods and reference traces explicitly inspected for this analysis, with their Evidence IDs. Absence from this list is not absence from the APK. Use nexrea_search to discover uninspected class names.",
       inputSchema: toJsonSchema(classesInput),
       annotations: annotations({ readOnly: true, idempotent: true }),
       handler: async (args) => {
@@ -272,7 +272,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_inspect_class",
+      name: "nexrea_inspect_class",
       title: "Inspect an Android Class",
       description:
         "Inspect one exact class through REA and persist the class inventory plus bounded method pages (and optionally fields/static values) into the analysis. Returns Evidence IDs, overload indices for disambiguation and explicit bounded-page limitations. Static only.",
@@ -288,10 +288,10 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_inspect_method",
+      name: "nexrea_inspect_method",
       title: "Inspect an Android Method",
       description:
-        "Decompile one method overload through REA and persist the bounded source excerpt with its Evidence ID. Use reaforge_inspect_class first to select an overload index. Static only; decompiled source does not establish runtime execution.",
+        "Decompile one method overload through REA and persist the bounded source excerpt with its Evidence ID. Use nexrea_inspect_class first to select an overload index. Static only; decompiled source does not establish runtime execution.",
       inputSchema: toJsonSchema(inspectMethodInput),
       annotations: annotations({ readOnly: false, idempotent: false }),
       handler: async (args, context) => {
@@ -305,7 +305,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_trace_references",
+      name: "nexrea_trace_references",
       title: "Trace Static Android References",
       description:
         "Trace incoming static using nodes to a class or selected method overload through REA, page reference rows from retained Evidence, and persist the trace. Reports totals, coverage limits and Evidence. Reflection, JNI, service locators and runtime dispatch are explicitly not inferred.",
@@ -326,7 +326,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_trace_workflow",
+      name: "nexrea_trace_workflow",
       title: "Trace a Bounded Static Workflow",
       description:
         "Build a bounded reverse static reference chain from a target class/method toward callers using REA traces. Depth and node budgets are explicit; every truncation is reported. This is not a runtime call trace and does not establish execution order.",
@@ -346,7 +346,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_investigate_feature",
+      name: "nexrea_investigate_feature",
       title: "Investigate a Feature Question",
       description:
         "Run an additional static feature investigation against an existing analysis: search class names, inspect a bounded set of candidate classes/methods, optionally trace the top method, and persist the feature. Returns candidates, matched terms, Evidence IDs and explicit heuristic limitations.",
@@ -366,7 +366,7 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_search",
+      name: "nexrea_search",
       title: "Search Android Class Names",
       description:
         "Search top-level class names in the analyzed APK through REA with a case-sensitive substring, page the matches, and preserve the search Evidence ID in the analysis. This is name discovery, not feature confirmation.",
@@ -382,10 +382,10 @@ export function readerToolDefinitions(service: ReaderService): readonly ReaderTo
       },
     },
     {
-      name: "reaforge_report",
+      name: "nexrea_report",
       title: "Export APK Understanding Dossier",
       description:
-        "Build the summary-first APK understanding dossier overview. format=summary returns the overview inline. format=json and format=markdown persist a mode-0600 report under REAFORGE_REPORTS_DIR and return its path, byte size and SHA-256 plus the overview; with write=false, Markdown is returned inline within the configured output budget and JSON reports content metadata instead of an oversized inline payload. The full report preserves every Evidence ID, target digest, coverage state, limitation, unknown and the static-only disclaimer.",
+        "Build the summary-first APK understanding dossier overview. format=summary returns the overview inline. format=json and format=markdown persist a mode-0600 report under NEXREA_REPORTS_DIR and return its path, byte size and SHA-256 plus the overview; with write=false, Markdown is returned inline within the configured output budget and JSON reports content metadata instead of an oversized inline payload. The full report preserves every Evidence ID, target digest, coverage state, limitation, unknown and the static-only disclaimer.",
       inputSchema: toJsonSchema(reportInput),
       annotations: annotations({ readOnly: false, idempotent: true }),
       handler: async (args) => {

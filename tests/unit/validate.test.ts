@@ -7,7 +7,7 @@ import { validateApkPath } from "../../src/analysis/validate.js";
 const directories: string[] = [];
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "reaforge-validate-"));
+  const directory = await mkdtemp(join(tmpdir(), "nexrea-validate-"));
   directories.push(directory);
   return directory;
 }

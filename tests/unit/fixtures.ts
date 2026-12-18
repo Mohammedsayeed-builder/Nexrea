@@ -81,7 +81,7 @@ export function evidence(overrides: Partial<EvidenceRef> = {}): EvidenceRef {
 export function record(overrides: Partial<AnalysisRecord> = {}): AnalysisRecord {
   return {
     report_schema_version: "1.0",
-    analysis_id: "reaforge_0123456789abcdef0123456789abcdef",
+    analysis_id: "nexrea_0123456789abcdef0123456789abcdef",
     created_at: "2026-01-01T00:00:00.000Z",
     updated_at: "2026-01-01T00:01:00.000Z",
     status: "complete",

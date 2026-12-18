@@ -34,8 +34,8 @@ describe("hash utilities", () => {
   });
 
   it("generates prefixed ids and stable ids", () => {
-    expect(newId("reaforge")).toMatch(/^reaforge_[0-9a-f]{32}$/u);
-    expect(newId("reaforge")).not.toBe(newId("reaforge"));
+    expect(newId("nexrea")).toMatch(/^nexrea_[0-9a-f]{32}$/u);
+    expect(newId("nexrea")).not.toBe(newId("nexrea"));
     expect(stableId("apf", { a: 1, b: 2 })).toBe(stableId("apf", { b: 2, a: 1 }));
     expect(stableId("apf", { a: 1 })).not.toBe(stableId("apf", { a: 2 }));
   });

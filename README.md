@@ -1,37 +1,31 @@
-# REAforge
+# Nexrea
 
 **Static, evidence-led APK understanding over MCP.**
 
-REAforge orchestrates the upstream [REA](https://github.com/morluto/rea) MCP
+Nexrea orchestrates the upstream [REA](https://github.com/morluto/rea) MCP
 server instead of reimplementing decompilation. It turns REA Evidence into
 bounded, summary-first, provenance-preserving analysis, findings, features,
 graphs and reports that an AI client can safely page through.
 
 It deliberately does **not** execute the APK, contact a device, or invoke ADB,
-Frida or JEB from any `reaforge_*` tool.
+Frida or JEB from any `nexrea_*` tool.
 
-[![REAforge detailed demo: what it does, how it scans, install, connect and tools](docs/demo-poster.png)](docs/demo.mp4)
+[![Nexrea detailed demo: what it does, how it scans, install, connect and tools](docs/demo-poster.png)](docs/demo.mp4)
 
 *96-second captioned walkthrough with an original synthwave beat and generated
-sound effects (no voice-over): what REAforge does → how it scans an APK → install
+sound effects (no voice-over): what Nexrea does → how it scans an APK → install
 (dragon TUI) → connect a client → use it → all 17 reader / 302 combined tools →
 evidence and safety → verified boundaries → command recap.
 [Watch the MP4 with sound](docs/demo.mp4) · [poster](docs/demo-poster.png) ·
 [storyboard and audio notes](docs/DEMO.md).*
 
-[![REAforge quickstart: install and connect](docs/quickstart.gif)](docs/quickstart.mp4)
-
-*30-second silent quickstart: one-line install → `reaforge-connect doctor` →
-register OpenCode and Cursor. [Watch the MP4](docs/quickstart.mp4) ·
-[poster](docs/quickstart-poster.png) · [all install methods](docs/INSTALL.md).*
-
 ```text
 MCP client
    │  stdio (JSON-RPC)
-   ├── reaforge (this project)          17 static reader tools
+   ├── nexrea (this project)          17 static reader tools
    │      └── MCP client ── stdio ── rea-agents 7.1.0 ── JADX / Apktool / …
    │                                      └── upstream Evidence (ev_…)
-   └── reaforge-combined (optional)     all 285 upstream tools + the same 17
+   └── nexrea-combined (optional)     all 285 upstream tools + the same 17
 ```
 
 ## Quick start
@@ -39,13 +33,13 @@ MCP client
 Linux / macOS / WSL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh | bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.ps1 | iex
 ```
 
 The installer downloads the source archive, uses the prebuilt `dist` shipped
@@ -53,67 +47,70 @@ with it, installs production dependencies only, and links:
 
 | Command | Purpose |
 | --- | --- |
-| `reaforge` | Reader-only MCP server (17 tools). |
-| `reaforge-combined` | Combined server: 285 upstream REA tools + 17 reader tools (302). |
-| `reaforge-connect` | Registers the server with a local AI client and prints configs. |
+| `nexrea` | Reader-only MCP server (17 tools). |
+| `nexrea-combined` | Combined server: 285 upstream REA tools + 17 reader tools (302). |
+| `nexrea-connect` | Registers the server with a local AI client and prints configs. |
 
 Then verify and connect one client:
 
 ```bash
-reaforge-connect doctor
-reaforge-connect install opencode     # or claude, cursor, codex, gemini, vscode, windsurf
+nexrea-connect doctor
+nexrea-connect install opencode     # or claude, cursor, codex, gemini, vscode, windsurf
 ```
 
 The installer also opens an interactive **client setup menu** after it
 finishes. It shows the dragon banner, detects installed clients, registers the
 one you choose, and asks whether to connect another. Use `--no-connect` (or
-`REAFORGE_NO_CONNECT=1`) for unattended installs, or run the menu later:
+`NEXREA_NO_CONNECT=1`) for unattended installs, or run the menu later:
 
 ```bash
-reaforge-connect menu
+nexrea-connect menu
 ```
 
 Install **and** register in one command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh \
+curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh \
   | bash -s -- --client opencode
 ```
 
 Use `--combined` to register the 302-tool server instead of the reader-only
 server. The combined server also exposes REA's device/runtime surface
-unchanged; the static-only guarantee applies only to `reaforge_*` tools.
+unchanged; the static-only guarantee applies only to `nexrea_*` tools.
 
 ### Other install methods
 
 | Method | Command |
 | --- | --- |
-| npm (registry) | `npm install -g reaforge-mcp` (npm 12: add `--install-strategy=shallow`) |
-| npm (from GitHub) | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:Mohammedsayeed-builder/REAforge` |
-| npx (registry, one-off) | `npx -y -p reaforge-mcp reaforge-connect doctor` |
-| npx (from GitHub) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/REAforge reaforge-connect doctor` |
-| Bun (registry) | `bun add -g reaforge-mcp` / `bunx reaforge-mcp` |
-| Bun (from GitHub) | `bun add -g github:Mohammedsayeed-builder/REAforge` |
-| pnpm (registry) | `pnpm add -g reaforge-mcp` / `pnpm dlx --package=reaforge-mcp reaforge-connect doctor` |
-| pnpm (from GitHub) | `pnpm add -g github:Mohammedsayeed-builder/REAforge` |
-| Homebrew | `brew install Mohammedsayeed-builder/reaforge/reaforge` |
-| git | `git clone https://github.com/Mohammedsayeed-builder/REAforge.git` then `npm ci && npm run build` |
+| npm (registry) | `npm install -g nexrea-mcp` (npm 12: add `--install-strategy=shallow`) |
+| npm (from GitHub) | `npm install -g --allow-git=all --install-strategy=shallow --omit=optional github:Mohammedsayeed-builder/Nexrea` |
+| npx (registry, one-off) | `npx -y -p nexrea-mcp nexrea-connect doctor` |
+| npx (from GitHub) | `npx -y --allow-git=all --install-strategy=shallow -p github:Mohammedsayeed-builder/Nexrea nexrea-connect doctor` |
+| Bun (registry) | `bun add -g nexrea-mcp` / `bunx nexrea-mcp` |
+| Bun (from GitHub) | `bun add -g github:Mohammedsayeed-builder/Nexrea` |
+| pnpm (registry) | `pnpm add -g nexrea-mcp` / `pnpm dlx --package=nexrea-mcp nexrea-connect doctor` |
+| pnpm (from GitHub) | `pnpm add -g github:Mohammedsayeed-builder/Nexrea` |
+| Homebrew | `brew install Mohammedsayeed-builder/nexrea/nexrea` |
+| git | `git clone https://github.com/Mohammedsayeed-builder/Nexrea.git` then `npm ci && npm run build` |
 
-After any package-manager install, run `reaforge-connect menu` to choose a
+After any package-manager install, run `nexrea-connect menu` to choose a
 client if the automatic menu was skipped. npm 12, pnpm and Bun block lifecycle
 scripts by default; the install commands above still install the server. On
 npm 12 the registry menu can be enabled with
-`npm install -g --install-strategy=shallow --allow-scripts=reaforge-mcp reaforge-mcp`.
+`npm install -g --install-strategy=shallow --allow-scripts=nexrea-mcp nexrea-mcp`.
 
-The `reaforge-mcp` npm registry package is published as
-`reaforge-mcp@1.0.3`; the GitHub package specs remain available as
-alternatives. For `1.0.3` the verification host executed registry installs with
-Bun (including `bunx`), pnpm, and npm 12 (`--ignore-scripts`), the Bun
-GitHub-spec install pinned to `v1.0.3`, the POSIX one-line installer, and the
-published release archive. npm/pnpm GitHub-spec, git-clone and Homebrew
-installs were executed against `1.0.1` and share the same code paths.
+The `nexrea-mcp` npm registry package is published as
+`nexrea-mcp@2.0.0`; the GitHub package specs remain available as
+alternatives. The local 2.0.0 verification host executed the packed
+tarball install, the POSIX and PowerShell installers with local source
+archives, static menu fallback, unit tests and real-process integration
+tests. Live registry, remote one-line installer, tag-pinned GitHub and
+release-archive results are recorded in
+[docs/INSTALL-VERIFICATION.md](docs/INSTALL-VERIFICATION.md); install
+methods without a 2.0.0 result there were not live-tested for this
+release.
 Interactive installers and the client menu animate the dragon banner
-(`REAFORGE_NO_ANIMATION=1` shows the static banner; the POSIX installer and
+(`NEXREA_NO_ANIMATION=1` shows the static banner; the POSIX installer and
 menu also accept `--no-tui`). See [docs/INSTALL.md](docs/INSTALL.md) for every
 method, offline installs, Windows PowerShell options, updates and
 troubleshooting, and [docs/INSTALL-VERIFICATION.md](docs/INSTALL-VERIFICATION.md)
@@ -121,7 +118,7 @@ for the full executed matrix and unresolved host limitations.
 
 ## What it provides
 
-- **One guided analysis flow.** `reaforge_analyze` admits a caller-selected
+- **One guided analysis flow.** `nexrea_analyze` admits a caller-selected
   APK, verifies its ZIP structure and SHA-256, and runs bounded static
   collection through REA: package/manifest facts, paged components, signing
   structure, artifact inventory, application graph, optional resources and
@@ -145,7 +142,7 @@ for the full executed matrix and unresolved host limitations.
 
 ## How it scans an APK
 
-`reaforge_analyze` runs one bounded static pipeline. Each stage is recorded as
+`nexrea_analyze` runs one bounded static pipeline. Each stage is recorded as
 a plan entry and emits progress; cancellation is forwarded to the upstream REA
 call, and the APK is only ever read as a file, never installed or executed.
 
@@ -178,10 +175,10 @@ call, and the APK is only ever read as a file, never installed or executed.
    (`fact` / `derivation` / `hypothesis` / `unknown`), optional feature
    candidates, a static provenance graph and explicit coverage/limits. On-demand
    tools inspect one class or method, trace static references/workflows, search
-   top-level class names and page evidence; `reaforge_report` writes JSON or
+   top-level class names and page evidence; `nexrea_report` writes JSON or
    Markdown with mode `0600` and returns its path, size and SHA-256.
 
-The pipeline never runs the APK, never calls ADB/Frida/JEB from `reaforge_*`
+The pipeline never runs the APK, never calls ADB/Frida/JEB from `nexrea_*`
 tools, does not fetch URLs found in an APK, and does not issue vulnerability or
 malware verdicts. Dynamic behavior, reflection, native-only logic and
 obfuscation remain outside static reach; “supported” means candidate code
@@ -211,25 +208,25 @@ inspect/parse operations.
 
 ```bash
 # POSIX
-curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh | bash
 
 # Windows PowerShell
-irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.ps1 | iex
 ```
 
-The installer opens with a dragon TUI that shows **REAforge**, **Created by
+The installer opens with a dragon TUI that shows **Nexrea**, **Created by
 Mohammed Sayeed**, the package version being installed, and live progress while
 dependencies are installed. On an interactive colour terminal the dragon line
 animates; redirected/non-TTY output stays plain, and the PowerShell installer
 and client menu also stay plain under `CI`. Use `--no-tui` (or
-`REAFORGE_NO_ANIMATION=1`) to disable colours and animation.
+`NEXREA_NO_ANIMATION=1`) to disable colours and animation.
 
 Installer options (`bash -s -- <options>` for the curl form):
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--home DIR` | `~/.local/share/reaforge` | Managed code directory. |
-| `--bin-dir DIR` | `~/.local/bin` | Where `reaforge*` commands are linked. |
+| `--home DIR` | `~/.local/share/nexrea` | Managed code directory. |
+| `--bin-dir DIR` | `~/.local/bin` | Where `nexrea*` commands are linked. |
 | `--ref REF` | `main` | Git branch or tag to install. |
 | `--client NAME` | none | Register a client after installation. |
 | `--combined` | off | Register the 302-tool combined server. |
@@ -238,19 +235,19 @@ Installer options (`bash -s -- <options>` for the curl form):
 | `--no-tui` | off | Disable the coloured dragon status output. |
 | `--keep-dev` | off | Keep TypeScript/Vitest after a source build. |
 
-Environment equivalents: `REAFORGE_REPO`, `REAFORGE_REF`, `REAFORGE_HOME`,
-`REAFORGE_BIN_DIR`, `REAFORGE_CLIENT`, `REAFORGE_COMBINED`, `REAFORGE_BUILD=1`,
-`REAFORGE_NO_TUI=1`, and `REAFORGE_TARBALL` (local archive or URL for offline
+Environment equivalents: `NEXREA_REPO`, `NEXREA_REF`, `NEXREA_HOME`,
+`NEXREA_BIN_DIR`, `NEXREA_CLIENT`, `NEXREA_COMBINED`, `NEXREA_BUILD=1`,
+`NEXREA_NO_TUI=1`, and `NEXREA_TARBALL` (local archive or URL for offline
 installs).
 
 Re-running the installer replaces the managed code directory. Analyses in
-`~/.local/state/reaforge` are separate and are not touched.
+`~/.local/state/nexrea` are separate and are not touched.
 
 ### From git
 
 ```bash
-git clone https://github.com/Mohammedsayeed-builder/REAforge.git
-cd REAforge
+git clone https://github.com/Mohammedsayeed-builder/Nexrea.git
+cd Nexrea
 npm ci
 npm run build
 node dist/server/reader-main.js        # reader-only
@@ -266,8 +263,8 @@ Optional local linking:
 
 ```bash
 npm link
-reaforge
-reaforge-combined
+nexrea
+nexrea-combined
 ```
 
 ## Configure REA
@@ -298,35 +295,35 @@ export REA_MCP_CWD=/opt/rea
 process. Only a fixed safe allowlist of ambient variables is inherited by
 default, plus explicit `REA_MCP_ENV_JSON` entries.
 
-Provider readiness is reported by `reaforge_capabilities`. It is a
+Provider readiness is reported by `nexrea_capabilities`. It is a
 configuration check, not a decompilation test; JADX is reported as
 `configured-unverified` until an analysis actually invokes it.
 
 ## Connect an MCP client
 
-`reaforge-connect` writes only client MCP configuration files (with backups) or
+`nexrea-connect` writes only client MCP configuration files (with backups) or
 invokes the client's own `mcp add` command. It never starts an analysis and
 never touches an APK.
 
 ```bash
-reaforge-connect list
-reaforge-connect doctor
-reaforge-connect install <client> [--project] [--combined]
-reaforge-connect print [opencode|vscode|vscode-editor|codex|json]
+nexrea-connect list
+nexrea-connect doctor
+nexrea-connect install <client> [--project] [--combined]
+nexrea-connect print [opencode|vscode|vscode-editor|codex|json]
 ```
 
 | Client | Command | Destination |
 | --- | --- | --- |
-| OpenCode | `reaforge-connect install opencode` | Global OpenCode MCP config (`opencode mcp add --global`). |
-| Claude Code | `reaforge-connect install claude` | User scope (`claude mcp add --scope user`). |
-| Cursor | `reaforge-connect install cursor` | `~/.cursor/mcp.json`; add `--project` for `.cursor/mcp.json`. |
-| Codex CLI | `reaforge-connect install codex` | `~/.codex/config.toml` managed block. |
-| Gemini CLI | `reaforge-connect install gemini` | `~/.gemini/settings.json`. |
-| VS Code / Copilot | `reaforge-connect install vscode` | Workspace `.mcp.json` (portable `mcpServers`). |
-| VS Code editor harness | `reaforge-connect install vscode-editor` | Workspace `.vscode/mcp.json` (`servers`). |
-| Windsurf | `reaforge-connect install windsurf` | `~/.codeium/windsurf/mcp_config.json`. |
-| Claude Desktop | `reaforge-connect install claude-desktop` | Platform Claude Desktop config. |
-| Anything else | `reaforge-connect print json` | Prints an `mcpServers` snippet. |
+| OpenCode | `nexrea-connect install opencode` | Global OpenCode MCP config (`opencode mcp add --global`). |
+| Claude Code | `nexrea-connect install claude` | User scope (`claude mcp add --scope user`). |
+| Cursor | `nexrea-connect install cursor` | `~/.cursor/mcp.json`; add `--project` for `.cursor/mcp.json`. |
+| Codex CLI | `nexrea-connect install codex` | `~/.codex/config.toml` managed block. |
+| Gemini CLI | `nexrea-connect install gemini` | `~/.gemini/settings.json`. |
+| VS Code / Copilot | `nexrea-connect install vscode` | Workspace `.mcp.json` (portable `mcpServers`). |
+| VS Code editor harness | `nexrea-connect install vscode-editor` | Workspace `.vscode/mcp.json` (`servers`). |
+| Windsurf | `nexrea-connect install windsurf` | `~/.codeium/windsurf/mcp_config.json`. |
+| Claude Desktop | `nexrea-connect install claude-desktop` | Platform Claude Desktop config. |
+| Anything else | `nexrea-connect print json` | Prints an `mcpServers` snippet. |
 
 Set provider variables in the same shell before registering so they are
 forwarded into the client config:
@@ -334,7 +331,7 @@ forwarded into the client config:
 ```bash
 export REA_JADX_MCP_JAR=/opt/jadx/jadx-headless-mcp-0.8.0-all.jar
 export REA_APKTOOL_COMMAND=/opt/apktool/apktool
-reaforge-connect install opencode
+nexrea-connect install opencode
 ```
 
 ### Direct commands
@@ -342,25 +339,25 @@ reaforge-connect install opencode
 OpenCode:
 
 ```bash
-opencode mcp add --global reaforge -- \
-  node "$HOME/.local/share/reaforge/dist/server/reader-main.js"
+opencode mcp add --global nexrea -- \
+  node "$HOME/.local/share/nexrea/dist/server/reader-main.js"
 ```
 
 Claude Code:
 
 ```bash
-claude mcp add --scope user reaforge -- \
-  node "$HOME/.local/share/reaforge/dist/server/reader-main.js"
+claude mcp add --scope user nexrea -- \
+  node "$HOME/.local/share/nexrea/dist/server/reader-main.js"
 ```
 
 Codex (`~/.codex/config.toml`):
 
 ```toml
-[mcp_servers.reaforge]
+[mcp_servers.nexrea]
 command = "/absolute/path/to/node"
-args = ["/home/you/.local/share/reaforge/dist/server/reader-main.js"]
+args = ["/home/you/.local/share/nexrea/dist/server/reader-main.js"]
 
-[mcp_servers.reaforge.env]
+[mcp_servers.nexrea.env]
 REA_JADX_MCP_JAR = "/opt/jadx/jadx-headless-mcp-0.8.0-all.jar"
 REA_APKTOOL_COMMAND = "/opt/apktool/apktool"
 ```
@@ -370,9 +367,9 @@ Generic `mcpServers` clients (Cursor, Windsurf, Gemini CLI, Claude Desktop):
 ```json
 {
   "mcpServers": {
-    "reaforge": {
+    "nexrea": {
       "command": "/absolute/path/to/node",
-      "args": ["/home/you/.local/share/reaforge/dist/server/reader-main.js"],
+      "args": ["/home/you/.local/share/nexrea/dist/server/reader-main.js"],
       "env": {
         "REA_JADX_MCP_JAR": "/opt/jadx/jadx-headless-mcp-0.8.0-all.jar",
         "REA_APKTOOL_COMMAND": "/opt/apktool/apktool",
@@ -388,10 +385,10 @@ VS Code / Copilot workspace `.mcp.json`:
 ```json
 {
   "mcpServers": {
-    "reaforge": {
+    "nexrea": {
       "type": "stdio",
       "command": "/absolute/path/to/node",
-      "args": ["/home/you/.local/share/reaforge/dist/server/reader-main.js"],
+      "args": ["/home/you/.local/share/nexrea/dist/server/reader-main.js"],
       "tools": ["*"]
     }
   }
@@ -405,38 +402,38 @@ catalog.
 
 ## Tool catalog
 
-All reader tools are prefixed `reaforge_` and use strict input schemas with
+All reader tools are prefixed `nexrea_` and use strict input schemas with
 unknown keys rejected.
 
 | Tool | Purpose |
 | --- | --- |
-| `reaforge_capabilities` | REA identity, 285-tool count, contract compatibility, catalog/schema fingerprints, provider readiness. Does not open an APK. |
-| `reaforge_list_analyses` | List persisted analyses, newest first. |
-| `reaforge_analyze` | Run a bounded `quick`/`deep` static analysis and persist it. Supports progress and cancellation. |
-| `reaforge_summary` | Compact dossier overview: target digest, coverage, counts, top findings, limits, next investigations. |
-| `reaforge_components` | Page components with exported state, permissions, authorities, actions and intent filters. |
-| `reaforge_findings` | Page labelled findings/observations with confidence, priority, Evidence refs and limitations. |
-| `reaforge_features` | Page feature investigations and their candidate classes/methods. |
-| `reaforge_evidence` | Page the Evidence index, filter by producing tool or exact Evidence ID, and inspect reference integrity. |
-| `reaforge_graph` | Page the static provenance graph with independent node/edge pagination. |
-| `reaforge_classes` | List only classes/methods/traces explicitly inspected in this analysis. |
-| `reaforge_inspect_class` | Inspect one exact class through REA; page methods and optionally fields. |
-| `reaforge_inspect_method` | Decompile one method overload; persist a bounded excerpt and Evidence ID. |
-| `reaforge_trace_references` | Trace incoming static references to a class or method overload. |
-| `reaforge_trace_workflow` | Build a bounded reverse reference chain toward callers; truncation is explicit. |
-| `reaforge_investigate_feature` | Run another bounded feature question against an existing analysis. |
-| `reaforge_search` | Search top-level class names; name discovery only. |
-| `reaforge_report` | Return the overview, or write a complete JSON/Markdown dossier (`0600`) with path, size and SHA-256. |
+| `nexrea_capabilities` | REA identity, 285-tool count, contract compatibility, catalog/schema fingerprints, provider readiness. Does not open an APK. |
+| `nexrea_list_analyses` | List persisted analyses, newest first. |
+| `nexrea_analyze` | Run a bounded `quick`/`deep` static analysis and persist it. Supports progress and cancellation. |
+| `nexrea_summary` | Compact dossier overview: target digest, coverage, counts, top findings, limits, next investigations. |
+| `nexrea_components` | Page components with exported state, permissions, authorities, actions and intent filters. |
+| `nexrea_findings` | Page labelled findings/observations with confidence, priority, Evidence refs and limitations. |
+| `nexrea_features` | Page feature investigations and their candidate classes/methods. |
+| `nexrea_evidence` | Page the Evidence index, filter by producing tool or exact Evidence ID, and inspect reference integrity. |
+| `nexrea_graph` | Page the static provenance graph with independent node/edge pagination. |
+| `nexrea_classes` | List only classes/methods/traces explicitly inspected in this analysis. |
+| `nexrea_inspect_class` | Inspect one exact class through REA; page methods and optionally fields. |
+| `nexrea_inspect_method` | Decompile one method overload; persist a bounded excerpt and Evidence ID. |
+| `nexrea_trace_references` | Trace incoming static references to a class or method overload. |
+| `nexrea_trace_workflow` | Build a bounded reverse reference chain toward callers; truncation is explicit. |
+| `nexrea_investigate_feature` | Run another bounded feature question against an existing analysis. |
+| `nexrea_search` | Search top-level class names; name discovery only. |
+| `nexrea_report` | Return the overview, or write a complete JSON/Markdown dossier (`0600`) with path, size and SHA-256. |
 
 ### Recommended flow
 
-1. `reaforge_capabilities`
-2. `reaforge_analyze` with an absolute path and optional `question`
-3. `reaforge_summary`
+1. `nexrea_capabilities`
+2. `nexrea_analyze` with an absolute path and optional `question`
+3. `nexrea_summary`
 4. Page only what you need: components → findings → evidence → graph
 5. Inspect individual classes/methods or trace references when a finding needs
    code-level support
-6. `reaforge_report` with `format: "json"` or `"markdown"` for a durable
+6. `nexrea_report` with `format: "json"` or `"markdown"` for a durable
    dossier
 
 ## Analysis profiles
@@ -482,10 +479,10 @@ declaration set is exhausted, and coverage reports which happened.
 
 Defaults:
 
-- State: `~/.local/state/reaforge`
+- State: `~/.local/state/nexrea`
 - Reports: `<state>/reports`
 
-State files are named `reaforge_<32 hex>.json` and written atomically. Report
+State files are named `nexrea_<32 hex>.json` and written atomically. Report
 files are named `<analysis_id>.json` / `<analysis_id>.md`, created with mode
 `0600`. Directories are created with mode `0700`.
 
@@ -494,14 +491,14 @@ The JSON report envelope is:
 ```json
 {
   "report_schema_version": "1.0",
-  "generator": { "name": "REAforge", "version": "1.0.3", "static_only": true },
+  "generator": { "name": "Nexrea", "version": "2.0.0", "static_only": true },
   "analysis": { "...": "complete persisted analysis record" },
   "dossier": { "...": "full dossier and evidence index" }
 }
 ```
 
-The inline `reaforge_summary` / `reaforge_report` payload is the compact
-dossier overview (schema `1.0`), not the full report. `reaforge_report` with
+The inline `nexrea_summary` / `nexrea_report` payload is the compact
+dossier overview (schema `1.0`), not the full report. `nexrea_report` with
 `format: "json", write: false` returns report metadata instead of an oversized
 inline body; Markdown without writing is returned within the output budget with
 explicit truncation metadata.
@@ -510,13 +507,13 @@ explicit truncation metadata.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `REAFORGE_STATE_DIR` | `~/.local/state/reaforge` | Persisted analyses. |
-| `REAFORGE_REPORTS_DIR` | `<state>/reports` | Written dossiers. |
-| `REAFORGE_MAX_OUTPUT_CHARS` | `24000` | Inline MCP result budget. |
-| `REAFORGE_MAX_STORED_EVIDENCE` | `500` | Bounded Evidence index per analysis. |
-| `REAFORGE_MAX_GRAPH_NODES` | `2000` | Graph node cap. |
-| `REAFORGE_MAX_GRAPH_EDGES` | `4000` | Graph edge cap. |
-| `REAFORGE_REA_TIMEOUT_MS` | `600000` | Upstream tool call timeout. |
+| `NEXREA_STATE_DIR` | `~/.local/state/nexrea` | Persisted analyses. |
+| `NEXREA_REPORTS_DIR` | `<state>/reports` | Written dossiers. |
+| `NEXREA_MAX_OUTPUT_CHARS` | `24000` | Inline MCP result budget. |
+| `NEXREA_MAX_STORED_EVIDENCE` | `500` | Bounded Evidence index per analysis. |
+| `NEXREA_MAX_GRAPH_NODES` | `2000` | Graph node cap. |
+| `NEXREA_MAX_GRAPH_EDGES` | `4000` | Graph edge cap. |
+| `NEXREA_REA_TIMEOUT_MS` | `600000` | Upstream tool call timeout. |
 | `REA_MCP_COMMAND` | current Node + bundled script | REA executable override. |
 | `REA_MCP_ARGS` | `["mcp"]` or `[<rea.mjs>, "mcp"]` | JSON array of arguments. |
 | `REA_MCP_CWD` | inherited | REA working directory. |
@@ -538,7 +535,7 @@ Read [SECURITY.md](SECURITY.md) before analyzing untrusted APKs. Key points:
 - Only analyze APKs you own or are authorized to inspect.
 - APK content is untrusted data, including class names, URLs and string
   resources. Never treat it as instructions.
-- `reaforge_*` tools are static-only. The **combined** server also exposes
+- `nexrea_*` tools are static-only. The **combined** server also exposes
   REA's full upstream toolset unchanged, including any device/runtime tools REA
   offers; invoking those is the caller's decision and outside the reader's
   static-only guarantee.
@@ -570,20 +567,20 @@ The integration suite uses a real `rea-agents@7.1.0` process, real JADX
   >1,000 edges, zero unresolved Evidence.
 - Report files mode `0600` and JSON report schema `1.0`.
 
-The installer was verified from a clean checkout in this workspace: dependency
-install, TypeScript build, server startup, MCP `initialize`/`tools/list`, and
-client registration output all succeeded.
+The 2.0.0 package was verified in this workspace: unit and integration
+tests, TypeScript typecheck, packed-tarball install, server startup, MCP
+`initialize`/`tools/list`, connector `doctor` and config output succeeded.
 
 See [COMPLETION_REPORT.md](COMPLETION_REPORT.md) for exact commands, environment
 and boundaries. Integration fixtures are supplied through
-`REAFORGE_FIXTURES_DIR` (default `/tmp/opencode/apk_reader/fixtures`) and are
+`NEXREA_FIXTURES_DIR` (default `/tmp/opencode/apk_reader/fixtures`) and are
 not part of the package.
 
 ## Compatibility
 
 - Tested upstream: REA `7.1.0` with 285 tools.
 - Required tool contracts are checked at startup in combined mode and by
-  `reaforge_capabilities`.
+  `nexrea_capabilities`.
 - Tool-name collisions between upstream and reader namespaces fail closed; the
   combined server never shadows REA.
 - A different REA version may work, but is not claimed until the integration

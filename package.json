@@ -1,6 +1,6 @@
 {
-  "name": "reaforge-mcp",
-  "version": "1.0.3",
+  "name": "nexrea-mcp",
+  "version": "2.0.0",
   "description": "Static, evidence-led APK understanding MCP server built on the upstream REA MCP server, with one-command install and client registration.",
   "license": "MIT",
   "type": "module",
@@ -8,9 +8,9 @@
     "node": ">=22.12.0"
   },
   "bin": {
-    "reaforge": "dist/server/reader-main.js",
-    "reaforge-combined": "dist/server/combined-main.js",
-    "reaforge-connect": "scripts/connect.mjs"
+    "nexrea": "dist/server/reader-main.js",
+    "nexrea-combined": "dist/server/combined-main.js",
+    "nexrea-connect": "scripts/connect.mjs"
   },
   "files": [
     "dist",
@@ -22,11 +22,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mohammedsayeed-builder/REAforge.git"
+    "url": "git+https://github.com/Mohammedsayeed-builder/Nexrea.git"
   },
-  "homepage": "https://github.com/Mohammedsayeed-builder/REAforge#readme",
+  "homepage": "https://github.com/Mohammedsayeed-builder/Nexrea#readme",
   "bugs": {
-    "url": "https://github.com/Mohammedsayeed-builder/REAforge/issues"
+    "url": "https://github.com/Mohammedsayeed-builder/Nexrea/issues"
   },
   "keywords": [
     "mcp",

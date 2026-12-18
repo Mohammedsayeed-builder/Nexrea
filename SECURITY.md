@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document covers `reaforge`, its reader tools, its REA child process
+This document covers `nexrea`, its reader tools, its REA child process
 launch, persisted analyses and written reports. It does not cover the upstream
 REA project, JADX, Apktool, the MCP client, the host operating system or an APK
 you choose to analyze.
@@ -25,7 +25,7 @@ law, contract or license. Authorization is the operator’s responsibility.
 
 ## Static-only guarantees
 
-The `reaforge_*` tool namespace never:
+The `nexrea_*` tool namespace never:
 
 - executes the APK or any DEX/native payload;
 - invokes ADB, Frida, JEB or a device;
@@ -72,7 +72,7 @@ inside an APK as hostile input.
 
 ## Secrets and data at rest
 
-- `REAFORGE_STATE_DIR` defaults to `~/.local/state/reaforge`; directories
+- `NEXREA_STATE_DIR` defaults to `~/.local/state/nexrea`; directories
   are created with mode `0700`.
 - Analysis files are written atomically.
 - JSON/Markdown reports are created with mode `0600`.

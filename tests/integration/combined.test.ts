@@ -24,7 +24,7 @@ let directTools: Awaited<ReturnType<typeof listAllTools>>;
 
 beforeAll(async () => {
   assertFixturesPresent();
-  root = await temporaryDirectory("reaforge-int-combined");
+  root = await temporaryDirectory("nexrea-int-combined");
   const env = serverEnv({
     stateDir: join(root, "state"),
     reportsDir: join(root, "reports"),
@@ -61,7 +61,7 @@ describe("transparent combined MCP (real REA)", () => {
     }
     const names = combinedTools.map((tool) => tool.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names.filter((name) => name.startsWith("reaforge_"))).toHaveLength(17);
+    expect(names.filter((name) => name.startsWith("nexrea_"))).toHaveLength(17);
     expect(combinedTools.every((tool) => tool.inputSchema.type === "object")).toBe(true);
   });
 
@@ -147,7 +147,7 @@ describe("transparent combined MCP (real REA)", () => {
 
   it("serves reader capabilities through the combined catalog", async () => {
     const result = await combined.callTool(
-      { name: "reaforge_capabilities", arguments: {} },
+      { name: "nexrea_capabilities", arguments: {} },
       undefined,
       { timeout: 180_000 },
     );
@@ -157,13 +157,13 @@ describe("transparent combined MCP (real REA)", () => {
       server: { name: "rea", version: "7.1.0" },
       tool_count: 285,
       compatibility: { status: "compatible" },
-      reader: { name: "REAforge", static_only: true },
+      reader: { name: "Nexrea", static_only: true },
     });
   }, 300_000);
 
   it("returns reader failures as structured results, not protocol crashes", async () => {
     const result = await combined.callTool(
-      { name: "reaforge_analyze", arguments: { path: "relative.apk" } },
+      { name: "nexrea_analyze", arguments: { path: "relative.apk" } },
       undefined,
       { timeout: 60_000 },
     );
@@ -176,8 +176,8 @@ describe("transparent combined MCP (real REA)", () => {
     });
     const missing = await combined.callTool(
       {
-        name: "reaforge_summary",
-        arguments: { analysis_id: `reaforge_${"0".repeat(32)}` },
+        name: "nexrea_summary",
+        arguments: { analysis_id: `nexrea_${"0".repeat(32)}` },
       },
       undefined,
       { timeout: 60_000 },
@@ -187,7 +187,7 @@ describe("transparent combined MCP (real REA)", () => {
       error: { code: "READER_ANALYSIS_NOT_FOUND" },
     });
     const invalid = await combined.callTool(
-      { name: "reaforge_summary", arguments: { analysis_id: "reaforge_short" } },
+      { name: "nexrea_summary", arguments: { analysis_id: "nexrea_short" } },
       undefined,
       { timeout: 60_000 },
     );
@@ -200,7 +200,7 @@ describe("transparent combined MCP (real REA)", () => {
   it("analyzes an APK through the combined server and reports it through the reader server", async () => {
     const analyzed = await combined.callTool(
       {
-        name: "reaforge_analyze",
+        name: "nexrea_analyze",
         arguments: {
           path: API_DEMOS_APK,
           profile: "quick",
@@ -220,14 +220,14 @@ describe("transparent combined MCP (real REA)", () => {
     const payload = analyzed.structuredContent as Record<string, unknown>;
     expect(payload.status).toMatch(/complete|partial/u);
     const analysisId = payload.analysis_id as string;
-    expect(analysisId).toMatch(/^reaforge_[0-9a-f]{32}$/u);
+    expect(analysisId).toMatch(/^nexrea_[0-9a-f]{32}$/u);
     expect((payload.summary as Record<string, unknown>).target).toMatchObject({
       sha256: API_DEMOS_SHA256,
       digest_matches: true,
     });
 
     const summary = await reader.callTool(
-      { name: "reaforge_summary", arguments: { analysis_id: analysisId } },
+      { name: "nexrea_summary", arguments: { analysis_id: analysisId } },
       undefined,
       { timeout: 60_000 },
     );

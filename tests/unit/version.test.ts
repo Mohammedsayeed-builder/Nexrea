@@ -7,8 +7,8 @@ describe("package version", () => {
     const pkg = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
     ) as { name: string; version: string };
-    expect(READER_NAME).toBe("REAforge");
-    expect(pkg.name).toBe("reaforge-mcp");
+    expect(READER_NAME).toBe("Nexrea");
+    expect(pkg.name).toBe("nexrea-mcp");
     expect(READER_VERSION).toBe(pkg.version);
   });
 });

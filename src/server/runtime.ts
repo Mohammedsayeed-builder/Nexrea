@@ -148,7 +148,7 @@ const boundedResult = (payload: unknown, maxChars: number): CallToolResult => {
   trimmed._output_bounded = {
     original_chars: text.length,
     max_chars: maxChars,
-    note: "This response exceeded REAFORGE_MAX_OUTPUT_CHARS and was bounded. Large values were truncated or summarized; scalar fields such as analysis_id and report_path are preserved. Request smaller pages, narrow filters, or read the persisted report path where present.",
+    note: "This response exceeded NEXREA_MAX_OUTPUT_CHARS and was bounded. Large values were truncated or summarized; scalar fields such as analysis_id and report_path are preserved. Request smaller pages, narrow filters, or read the persisted report path where present.",
   };
   text = JSON.stringify(trimmed);
   if (text.length <= maxChars) {
@@ -162,7 +162,7 @@ const boundedResult = (payload: unknown, maxChars: number): CallToolResult => {
     original_chars: text.length,
     max_chars: maxChars,
     message:
-      "The tool result exceeded REAFORGE_MAX_OUTPUT_CHARS. Request a smaller page or a narrower filter; the complete analysis remains persisted.",
+      "The tool result exceeded NEXREA_MAX_OUTPUT_CHARS. Request a smaller page or a narrower filter; the complete analysis remains persisted.",
     top_level: Object.fromEntries(
       Object.entries(structured).map(([key, value]) => [
         key,
@@ -222,7 +222,7 @@ export function createReaderServer(
     {
       capabilities: { tools: { listChanged: false } },
       instructions:
-        "Static APK understanding tools orchestrated through a connected REA MCP server. Start with reaforge_capabilities, then reaforge_analyze. All outputs are summary-first and pageable. The reader never executes the APK and never invokes ADB, Frida or JEB.",
+        "Static APK understanding tools orchestrated through a connected REA MCP server. Start with nexrea_capabilities, then nexrea_analyze. All outputs are summary-first and pageable. The reader never executes the APK and never invokes ADB, Frida or JEB.",
     },
   );
 
@@ -298,7 +298,7 @@ export function createCombinedServer(
     {
       capabilities: { tools: { listChanged: false } },
       instructions:
-        "Transparent combined MCP: all upstream REA tools are proxied with their original names, descriptions, schemas, annotations, results and errors, plus reaforge_* evidence-led understanding tools. Reader tools are static-only and never invoke device/runtime tools. Upstream tool calls are passed through unchanged.",
+        "Transparent combined MCP: all upstream REA tools are proxied with their original names, descriptions, schemas, annotations, results and errors, plus nexrea_* evidence-led understanding tools. Reader tools are static-only and never invoke device/runtime tools. Upstream tool calls are passed through unchanged.",
     },
   );
 

@@ -4,7 +4,7 @@ import { config, type ReaderConfig } from "../config.js";
 import { ReaderError, errorMessage } from "../errors.js";
 import type { AnalysisRecord } from "./types.js";
 
-const ANALYSIS_ID = /^reaforge_[0-9a-f]{32}$/u;
+const ANALYSIS_ID = /^nexrea_[0-9a-f]{32}$/u;
 
 export class AnalysisStore {
   readonly #config: ReaderConfig;
@@ -40,7 +40,7 @@ export class AnalysisStore {
         `Could not persist reader analysis ${record.analysis_id}: ${errorMessage(error)}`,
         {
           details: { path },
-          remediation: "Check that REAFORGE_STATE_DIR is writable.",
+          remediation: "Check that NEXREA_STATE_DIR is writable.",
           cause: error,
         },
       );
@@ -73,7 +73,7 @@ export class AnalysisStore {
         {
           details: { analysis_id: analysisId, path },
           remediation:
-            "Run reaforge_analyze first, or set REAFORGE_STATE_DIR to the directory that holds the analysis.",
+            "Run nexrea_analyze first, or set NEXREA_STATE_DIR to the directory that holds the analysis.",
           cause: error,
         },
       );
@@ -94,7 +94,7 @@ export class AnalysisStore {
     let names: readonly string[];
     try {
       names = (await readdir(this.#config.stateDir)).filter((name) =>
-        /^reaforge_[0-9a-f]{32}\.json$/u.test(name),
+        /^nexrea_[0-9a-f]{32}\.json$/u.test(name),
       );
     } catch (error) {
       throw new ReaderError(
@@ -102,7 +102,7 @@ export class AnalysisStore {
         `Could not list reader analyses: ${errorMessage(error)}`,
         {
           details: { directory: this.#config.stateDir },
-          remediation: "Check that REAFORGE_STATE_DIR is readable.",
+          remediation: "Check that NEXREA_STATE_DIR is readable.",
           cause: error,
         },
       );

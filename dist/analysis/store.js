@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "../config.js";
 import { ReaderError, errorMessage } from "../errors.js";
-const ANALYSIS_ID = /^reaforge_[0-9a-f]{32}$/u;
+const ANALYSIS_ID = /^nexrea_[0-9a-f]{32}$/u;
 export class AnalysisStore {
     #config;
     #memory = new Map();
@@ -31,7 +31,7 @@ export class AnalysisStore {
         catch (error) {
             throw new ReaderError("READER_STATE_ERROR", `Could not persist reader analysis ${record.analysis_id}: ${errorMessage(error)}`, {
                 details: { path },
-                remediation: "Check that REAFORGE_STATE_DIR is writable.",
+                remediation: "Check that NEXREA_STATE_DIR is writable.",
                 cause: error,
             });
         }
@@ -56,7 +56,7 @@ export class AnalysisStore {
         catch (error) {
             throw new ReaderError("READER_ANALYSIS_NOT_FOUND", `Reader analysis ${analysisId} was not found in this process or the state directory.`, {
                 details: { analysis_id: analysisId, path },
-                remediation: "Run reaforge_analyze first, or set REAFORGE_STATE_DIR to the directory that holds the analysis.",
+                remediation: "Run nexrea_analyze first, or set NEXREA_STATE_DIR to the directory that holds the analysis.",
                 cause: error,
             });
         }
@@ -74,12 +74,12 @@ export class AnalysisStore {
         await this.ensureDirectories();
         let names;
         try {
-            names = (await readdir(this.#config.stateDir)).filter((name) => /^reaforge_[0-9a-f]{32}\.json$/u.test(name));
+            names = (await readdir(this.#config.stateDir)).filter((name) => /^nexrea_[0-9a-f]{32}\.json$/u.test(name));
         }
         catch (error) {
             throw new ReaderError("READER_STATE_ERROR", `Could not list reader analyses: ${errorMessage(error)}`, {
                 details: { directory: this.#config.stateDir },
-                remediation: "Check that REAFORGE_STATE_DIR is readable.",
+                remediation: "Check that NEXREA_STATE_DIR is readable.",
                 cause: error,
             });
         }

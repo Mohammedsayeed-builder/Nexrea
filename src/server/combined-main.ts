@@ -16,14 +16,14 @@ try {
   assertCompatible(compatibility);
   const bundle = createCombinedServer(service, catalog, config);
   await bundle.server.connect(transport);
-  installShutdown({ server: bundle.server, service, label: "REAforge Combined" });
+  installShutdown({ server: bundle.server, service, label: "Nexrea Combined" });
   console.error(
-    `[REAforge Combined] ready: ${catalog.tool_count} upstream REA tools + ${bundle.tools.length} reader tools; REA ${catalog.server.name} ${catalog.server.version}`,
+    `[Nexrea Combined] ready: ${catalog.tool_count} upstream REA tools + ${bundle.tools.length} reader tools; REA ${catalog.server.name} ${catalog.server.version}`,
   );
 } catch (error) {
   const message = errorMessage(error);
   const code = error instanceof ReaderError ? ` (${error.code})` : "";
-  console.error(`[REAforge Combined] startup failed${code}: ${message}`);
+  console.error(`[Nexrea Combined] startup failed${code}: ${message}`);
   try {
     await service.close();
   } catch {

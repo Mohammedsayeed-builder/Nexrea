@@ -6,7 +6,7 @@ import type { ReaderTool } from "../../src/tools/reader.js";
 import type { ReaCatalog } from "../../src/rea/client.js";
 
 const readerTool = (overrides: Partial<ReaderTool> = {}): ReaderTool => ({
-  name: "reaforge_summary",
+  name: "nexrea_summary",
   title: "Summary",
   description: "Summary",
   inputSchema: { type: "object", properties: {} },
@@ -44,26 +44,26 @@ describe("assertNoCollisions", () => {
       assertNoCollisions(catalog(["inspect_android_package"]), [readerTool()]),
     ).not.toThrow();
     expect(() =>
-      assertNoCollisions(catalog(["reaforge_summary"]), [readerTool()]),
+      assertNoCollisions(catalog(["nexrea_summary"]), [readerTool()]),
     ).toThrowError(ReaderError);
     try {
-      assertNoCollisions(catalog(["reaforge_summary", "x"]), [readerTool()]);
+      assertNoCollisions(catalog(["nexrea_summary", "x"]), [readerTool()]);
     } catch (error) {
       expect((error as ReaderError).code).toBe("TOOL_NAME_COLLISION");
-      expect((error as ReaderError).details.collisions).toEqual(["reaforge_summary"]);
+      expect((error as ReaderError).details.collisions).toEqual(["nexrea_summary"]);
     }
   });
 
   it("reports every collision rather than the first one", () => {
     try {
       assertNoCollisions(
-        catalog(["reaforge_summary", "reaforge_components", "inspect_android_package"]),
-        [readerTool(), readerTool({ name: "reaforge_components" })],
+        catalog(["nexrea_summary", "nexrea_components", "inspect_android_package"]),
+        [readerTool(), readerTool({ name: "nexrea_components" })],
       );
     } catch (error) {
       expect((error as ReaderError).details.collisions).toEqual([
-        "reaforge_summary",
-        "reaforge_components",
+        "nexrea_summary",
+        "nexrea_components",
       ]);
     }
   });
@@ -72,16 +72,16 @@ describe("assertNoCollisions", () => {
 describe("callReaderTool", () => {
   it("returns structured and text content for a bounded result", async () => {
     const result = await callReaderTool(
-      readerTool({ handler: async () => ({ analysis_id: "reaforge_x", items: [1, 2] }) }),
+      readerTool({ handler: async () => ({ analysis_id: "nexrea_x", items: [1, 2] }) }),
       {},
       context(),
       24_000,
     );
     expect(result.isError).toBeUndefined();
-    expect(result.structuredContent).toEqual({ analysis_id: "reaforge_x", items: [1, 2] });
+    expect(result.structuredContent).toEqual({ analysis_id: "nexrea_x", items: [1, 2] });
     expect(result.content[0]).toMatchObject({ type: "text" });
     expect(JSON.parse((result.content[0] as { text: string }).text)).toEqual({
-      analysis_id: "reaforge_x",
+      analysis_id: "nexrea_x",
       items: [1, 2],
     });
   });
@@ -90,7 +90,7 @@ describe("callReaderTool", () => {
     const result = await callReaderTool(
       readerTool({
         handler: async () => ({
-          analysis_id: "reaforge_keep",
+          analysis_id: "nexrea_keep",
           huge: "x".repeat(20_000),
           rows: Array.from({ length: 500 }, (_, index) => ({ index, value: "y".repeat(100) })),
         }),
@@ -100,7 +100,7 @@ describe("callReaderTool", () => {
       2_000,
     );
     const structured = result.structuredContent as Record<string, unknown>;
-    expect(structured.analysis_id).toBe("reaforge_keep");
+    expect(structured.analysis_id).toBe("nexrea_keep");
     expect(structured._output_bounded).toMatchObject({ max_chars: 2_000 });
     expect((result.content[0] as { text: string }).text.length).toBeLessThanOrEqual(2_000);
   });

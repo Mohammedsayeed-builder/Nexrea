@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 describe("loadConfig", () => {
   it("uses stable defaults and the Linux Node launcher", () => {
     const config = loadConfig({ HOME: "/home/tester" });
-    expect(config.stateDir).toBe("/home/tester/.local/state/reaforge");
-    expect(config.reportsDir).toBe("/home/tester/.local/state/reaforge/reports");
+    expect(config.stateDir).toBe("/home/tester/.local/state/nexrea");
+    expect(config.reportsDir).toBe("/home/tester/.local/state/nexrea/reports");
     expect(config.reaCommand).toBe(process.execPath);
     expect(config.reaArgs).toEqual([expect.stringMatching(/rea-agents\/scripts\/rea\.mjs$/u), "mcp"]);
     expect(config.reaEnv).toEqual({ HOME: "/home/tester" });
@@ -35,19 +35,19 @@ describe("loadConfig", () => {
   it("honours explicit command, args, cwd, directories and limits", () => {
     const config = loadConfig({
       HOME: "/home/tester",
-      REAFORGE_STATE_DIR: "/var/lib/reaforge",
-      REAFORGE_REPORTS_DIR: "/var/lib/reaforge/reports",
-      REAFORGE_REA_TIMEOUT_MS: "120000",
-      REAFORGE_MAX_OUTPUT_CHARS: "10000",
-      REAFORGE_MAX_STORED_EVIDENCE: "50",
-      REAFORGE_MAX_GRAPH_NODES: "500",
-      REAFORGE_MAX_GRAPH_EDGES: "600",
+      NEXREA_STATE_DIR: "/var/lib/nexrea",
+      NEXREA_REPORTS_DIR: "/var/lib/nexrea/reports",
+      NEXREA_REA_TIMEOUT_MS: "120000",
+      NEXREA_MAX_OUTPUT_CHARS: "10000",
+      NEXREA_MAX_STORED_EVIDENCE: "50",
+      NEXREA_MAX_GRAPH_NODES: "500",
+      NEXREA_MAX_GRAPH_EDGES: "600",
       REA_MCP_COMMAND: "/usr/bin/rea",
       REA_MCP_ARGS: '["serve", "--stdio"]',
       REA_MCP_CWD: "relative-cwd",
     });
-    expect(config.stateDir).toBe("/var/lib/reaforge");
-    expect(config.reportsDir).toBe("/var/lib/reaforge/reports");
+    expect(config.stateDir).toBe("/var/lib/nexrea");
+    expect(config.reportsDir).toBe("/var/lib/nexrea/reports");
     expect(config.reaCommand).toBe("/usr/bin/rea");
     expect(config.reaArgs).toEqual(["serve", "--stdio"]);
     expect(config.reaCwd).toBe(resolve("relative-cwd"));
@@ -69,8 +69,8 @@ describe("loadConfig", () => {
 
   it("falls back for non-positive numeric limits", () => {
     const config = loadConfig({
-      REAFORGE_MAX_OUTPUT_CHARS: "0",
-      REAFORGE_REA_TIMEOUT_MS: "-5",
+      NEXREA_MAX_OUTPUT_CHARS: "0",
+      NEXREA_REA_TIMEOUT_MS: "-5",
     });
     expect(config.maxOutputChars).toBe(24_000);
     expect(config.reaTimeoutMs).toBe(600_000);

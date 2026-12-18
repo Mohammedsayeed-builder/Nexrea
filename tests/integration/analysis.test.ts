@@ -36,7 +36,7 @@ const structured = (result: CallToolResult): Record<string, unknown> =>
 
 beforeAll(async () => {
   assertFixturesPresent();
-  root = await temporaryDirectory("reaforge-int-analysis");
+  root = await temporaryDirectory("nexrea-int-analysis");
   stateDir = join(root, "state");
   reportsDir = join(root, "reports");
   client = await connectReader(
@@ -44,7 +44,7 @@ beforeAll(async () => {
     serverEnv({ stateDir, reportsDir }),
   );
   const result = await call(
-    "reaforge_analyze",
+    "nexrea_analyze",
     {
       path: API_DEMOS_APK,
       profile: "deep",
@@ -65,7 +65,7 @@ afterAll(async () => {
 
 describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   it("returns a complete static analysis with digest, coverage and REA provenance", () => {
-    expect(analysisId).toMatch(/^reaforge_[0-9a-f]{32}$/u);
+    expect(analysisId).toMatch(/^nexrea_[0-9a-f]{32}$/u);
     expect(analyzeResult.status).toBe("complete");
     expect(analyzeResult.diagnostics).toEqual([]);
     const summary = analyzeResult.summary as Record<string, unknown>;
@@ -101,7 +101,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   });
 
   it("preserves verified package, signature, resource, native and graph facts", async () => {
-    const summary = structured(await call("reaforge_summary", { analysis_id: analysisId }));
+    const summary = structured(await call("nexrea_summary", { analysis_id: analysisId }));
     expect(summary.package).toMatchObject({
       package_name: "io.appium.android.apis",
       version_name: "6.0.18",
@@ -116,7 +116,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     expect(coverage.graph_truncated).toMatchObject({ nodes: 0, edges: 0 });
 
     const json = await call(
-      "reaforge_report",
+      "nexrea_report",
       { analysis_id: analysisId, format: "json", write: false },
       120_000,
     );
@@ -153,7 +153,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
   it("pages and filters components without concealing coverage", async () => {
     const page = structured(
-      await call("reaforge_components", {
+      await call("nexrea_components", {
         analysis_id: analysisId,
         offset: 0,
         limit: 25,
@@ -169,7 +169,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     expect((page.components as unknown[]).length).toBe(25);
 
     const providers = structured(
-      await call("reaforge_components", {
+      await call("nexrea_components", {
         analysis_id: analysisId,
         kind: "provider",
         limit: 10,
@@ -181,7 +181,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     const authority = (providerRows[0]?.authorities as string[] | null)?.[0];
     expect(authority).toBeTypeOf("string");
     const byAuthority = structured(
-      await call("reaforge_components", {
+      await call("nexrea_components", {
         analysis_id: analysisId,
         search: authority,
         limit: 10,
@@ -195,7 +195,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     ).toBe(true);
 
     const exported = structured(
-      await call("reaforge_components", {
+      await call("nexrea_components", {
         analysis_id: analysisId,
         exported: true,
         limit: 1,
@@ -203,7 +203,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     );
     expect(exported.total).toBeGreaterThanOrEqual(330);
     const missing = structured(
-      await call("reaforge_components", {
+      await call("nexrea_components", {
         analysis_id: analysisId,
         missing_permission: true,
         limit: 1,
@@ -214,7 +214,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
   it("pages findings in review order and exposes evidence-backed categories", async () => {
     const all = structured(
-      await call("reaforge_findings", { analysis_id: analysisId, limit: 100 }),
+      await call("nexrea_findings", { analysis_id: analysisId, limit: 100 }),
     );
     const findings = all.findings as Record<string, unknown>[];
     expect(all.total).toBeGreaterThanOrEqual(4);
@@ -235,7 +235,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     });
 
     const high = structured(
-      await call("reaforge_findings", {
+      await call("nexrea_findings", {
         analysis_id: analysisId,
         priority: "high",
         limit: 10,
@@ -248,7 +248,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
       ),
     ).toBe(true);
     const observations = structured(
-      await call("reaforge_findings", {
+      await call("nexrea_findings", {
         analysis_id: analysisId,
         include_observations: true,
       }),
@@ -258,7 +258,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
   it("keeps evidence references resolved and filterable", async () => {
     const all = structured(
-      await call("reaforge_evidence", { analysis_id: analysisId, limit: 10 }),
+      await call("nexrea_evidence", { analysis_id: analysisId, limit: 10 }),
     );
     expect(all.total).toBeGreaterThanOrEqual(30);
     expect(all.next_offset).toBe(10);
@@ -277,14 +277,14 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     ).toBe(true);
 
     const signatures = structured(
-      await call("reaforge_evidence", {
+      await call("nexrea_evidence", {
         analysis_id: analysisId,
         tool: "inspect_apk_signature",
       }),
     );
     expect(signatures.total).toBe(1);
     const exact = structured(
-      await call("reaforge_evidence", {
+      await call("nexrea_evidence", {
         analysis_id: analysisId,
         evidence_id: evidence[0]?.evidence_id,
       }),
@@ -294,7 +294,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
   it("projects a bounded provenance graph with valid endpoint references", async () => {
     const graph = structured(
-      await call("reaforge_graph", {
+      await call("nexrea_graph", {
         analysis_id: analysisId,
         limit: 10,
         edge_limit: 20,
@@ -315,7 +315,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
       expect(Array.isArray(edge.evidence_refs)).toBe(true);
     }
     const components = structured(
-      await call("reaforge_graph", {
+      await call("nexrea_graph", {
         analysis_id: analysisId,
         node_type: "component",
         limit: 10,
@@ -330,7 +330,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     ).toBe(true);
     const nodeId = nodes[0]?.node_id as string;
     const incident = structured(
-      await call("reaforge_graph", {
+      await call("nexrea_graph", {
         analysis_id: analysisId,
         node_id: nodeId,
         limit: 10,
@@ -347,7 +347,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
   it("inspects a class and method through REA and persists the evidence", async () => {
     const inspection = structured(
-      await call("reaforge_inspect_class", {
+      await call("nexrea_inspect_class", {
         analysis_id: analysisId,
         class_name: "io.appium.android.apis.ApiDemos",
         method_limit: 50,
@@ -367,7 +367,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     expect(onCreate?.overload_index).toBeTypeOf("number");
 
     const method = structured(
-      await call("reaforge_inspect_method", {
+      await call("nexrea_inspect_method", {
         analysis_id: analysisId,
         class_name: "io.appium.android.apis.ApiDemos",
         method_name: "onCreate",
@@ -384,7 +384,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     expect(methodRecord.evidence_id).toMatch(/^ev_/u);
 
     const classes = structured(
-      await call("reaforge_classes", {
+      await call("nexrea_classes", {
         analysis_id: analysisId,
         search: "ApiDemos",
       }),
@@ -399,7 +399,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   it("traces references and a bounded reverse workflow with explicit limits", async () => {
     const trace = structured(
       await call(
-        "reaforge_trace_references",
+        "nexrea_trace_references",
         {
           analysis_id: analysisId,
           class_name: "io.appium.android.apis.ApiDemos",
@@ -421,7 +421,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
     const workflow = structured(
       await call(
-        "reaforge_trace_workflow",
+        "nexrea_trace_workflow",
         {
           analysis_id: analysisId,
           target_class: "io.appium.android.apis.ApiDemosApplication",
@@ -446,7 +446,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   it("searches top-level class names and records search evidence", async () => {
     const result = structured(
       await call(
-        "reaforge_search",
+        "nexrea_search",
         { analysis_id: analysisId, query: "ApiDemos", limit: 50 },
         300_000,
       ),
@@ -465,7 +465,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   it("runs an additional bounded feature investigation", async () => {
     const result = structured(
       await call(
-        "reaforge_investigate_feature",
+        "nexrea_investigate_feature",
         {
           analysis_id: analysisId,
           question: "How does the app use the camera?",
@@ -481,7 +481,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     expect((feature.candidates as unknown[]).length).toBeLessThanOrEqual(2);
     expect(feature.summary).toMatch(/static|candidates|not established/iu);
     const features = structured(
-      await call("reaforge_features", { analysis_id: analysisId, limit: 10 }),
+      await call("nexrea_features", { analysis_id: analysisId, limit: 10 }),
     );
     expect(features.total).toBeGreaterThanOrEqual(2);
   }, 900_000);
@@ -489,7 +489,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
   it("writes mode-0600 JSON and Markdown dossiers that preserve provenance", async () => {
     const json = structured(
       await call(
-        "reaforge_report",
+        "nexrea_report",
         { analysis_id: analysisId, format: "json" },
         120_000,
       ),
@@ -501,7 +501,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     const report = JSON.parse(await readFile(jsonPath, "utf8")) as Record<string, unknown>;
     expect(report).toMatchObject({
       report_schema_version: "1.0",
-      generator: { name: "REAforge", static_only: true },
+      generator: { name: "Nexrea", static_only: true },
     });
     const analysis = report.analysis as Record<string, unknown>;
     expect(analysis.analysis_id).toBe(analysisId);
@@ -517,7 +517,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
 
     const markdown = structured(
       await call(
-        "reaforge_report",
+        "nexrea_report",
         { analysis_id: analysisId, format: "markdown" },
         120_000,
       ),
@@ -545,7 +545,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
     );
     try {
       const listed = await second.callTool(
-        { name: "reaforge_list_analyses", arguments: { limit: 10 } },
+        { name: "nexrea_list_analyses", arguments: { limit: 10 } },
         undefined,
         { timeout: 60_000 },
       );
@@ -553,7 +553,7 @@ describe("real ApiDemos deep analysis through REA/JADX/Apktool", () => {
         .analyses as Record<string, unknown>[];
       expect(analyses.map((item) => item.analysis_id)).toContain(analysisId);
       const summary = await second.callTool(
-        { name: "reaforge_summary", arguments: { analysis_id: analysisId } },
+        { name: "nexrea_summary", arguments: { analysis_id: analysisId } },
         undefined,
         { timeout: 60_000 },
       );

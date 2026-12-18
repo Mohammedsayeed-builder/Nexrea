@@ -3,7 +3,7 @@
  * Best-effort post-install client chooser.
  *
  * npm, pnpm and Bun only run this when their script policy allows lifecycle
- * scripts. REAforge must never fail an install because the chooser is
+ * scripts. Nexrea must never fail an install because the chooser is
  * unavailable, so every path below exits 0.
  *
  * When the package manager pipes stdout, connect.mjs opens /dev/tty (or the
@@ -27,7 +27,7 @@ function under(root, parent) {
 }
 
 function isGlobalInstall() {
-  if (env.REAFORGE_FORCE_MENU === "1") return true;
+  if (env.NEXREA_FORCE_MENU === "1") return true;
   if (env.npm_config_global === "true" || env.npm_config_location === "global") return true;
   if (env.PNPM_HOME && under(PACKAGE_ROOT, env.PNPM_HOME)) return true;
   if (env.BUN_INSTALL && under(PACKAGE_ROOT, env.BUN_INSTALL)) return true;
@@ -40,9 +40,9 @@ function isOneOffRunner() {
 }
 
 function main() {
-  if (env.REAFORGE_NO_CONNECT === "1") return;
-  if (truthy(env.CI) && env.REAFORGE_FORCE_MENU !== "1") return;
-  if (isOneOffRunner() && env.REAFORGE_FORCE_MENU !== "1") return;
+  if (env.NEXREA_NO_CONNECT === "1") return;
+  if (truthy(env.CI) && env.NEXREA_FORCE_MENU !== "1") return;
+  if (isOneOffRunner() && env.NEXREA_FORCE_MENU !== "1") return;
   if (!isGlobalInstall()) return;
 
   const connect = resolve(PACKAGE_ROOT, "scripts", "connect.mjs");
@@ -51,13 +51,13 @@ function main() {
 
   const result = spawnSync(process.execPath, [connect, "menu"], {
     stdio: "inherit",
-    env: { ...env, REAFORGE_POSTINSTALL: "1" },
+    env: { ...env, NEXREA_POSTINSTALL: "1" },
     timeout: 120_000,
     killSignal: "SIGTERM",
   });
   if (result.error && result.error.code !== "ETIMEDOUT") {
     process.stdout.write(
-      `[REAforge] Client menu unavailable (${result.error.message}). Run: reaforge-connect menu\n`,
+      `[Nexrea] Client menu unavailable (${result.error.message}). Run: nexrea-connect menu\n`,
     );
   }
 }

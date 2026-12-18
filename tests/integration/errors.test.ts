@@ -18,7 +18,7 @@ const clients: Client[] = [];
 
 beforeAll(async () => {
   assertFixturesPresent();
-  root = await temporaryDirectory("reaforge-int-errors");
+  root = await temporaryDirectory("nexrea-int-errors");
   client = await connectReader(
     process.execPath,
     serverEnv({
@@ -35,7 +35,7 @@ afterAll(async () => {
 });
 
 const analyze = (args: Record<string, unknown>, timeout = 300_000) =>
-  client.callTool({ name: "reaforge_analyze", arguments: args }, undefined, { timeout });
+  client.callTool({ name: "nexrea_analyze", arguments: args }, undefined, { timeout });
 
 describe("reader error paths (real server)", () => {
   it("rejects relative, non-APK, non-ZIP and missing targets before analysis", async () => {
@@ -71,7 +71,7 @@ describe("reader error paths (real server)", () => {
     });
 
     const listed = await client.callTool(
-      { name: "reaforge_list_analyses", arguments: {} },
+      { name: "nexrea_list_analyses", arguments: {} },
       undefined,
       { timeout: 60_000 },
     );
@@ -80,7 +80,7 @@ describe("reader error paths (real server)", () => {
 
   it("rejects invalid analysis ids and unknown tool names without internal errors", async () => {
     const invalid = await client.callTool(
-      { name: "reaforge_summary", arguments: { analysis_id: "reaforge_short" } },
+      { name: "nexrea_summary", arguments: { analysis_id: "nexrea_short" } },
       undefined,
       { timeout: 60_000 },
     );
@@ -91,8 +91,8 @@ describe("reader error paths (real server)", () => {
 
     const unknownAnalysis = await client.callTool(
       {
-        name: "reaforge_components",
-        arguments: { analysis_id: `reaforge_${"f".repeat(32)}` },
+        name: "nexrea_components",
+        arguments: { analysis_id: `nexrea_${"f".repeat(32)}` },
       },
       undefined,
       { timeout: 60_000 },
@@ -104,7 +104,7 @@ describe("reader error paths (real server)", () => {
 
     try {
       await client.callTool(
-        { name: "reaforge_does_not_exist", arguments: {} },
+        { name: "nexrea_does_not_exist", arguments: {} },
         undefined,
         { timeout: 60_000 },
       );
@@ -129,7 +129,7 @@ describe("reader error paths (real server)", () => {
     try {
       const result = await missingJadx.callTool(
         {
-          name: "reaforge_analyze",
+          name: "nexrea_analyze",
           arguments: {
             path: API_DEMOS_APK,
             include_resources: false,
@@ -158,7 +158,7 @@ describe("reader error paths (real server)", () => {
       expect(error.remediation).toMatchObject({ action: expect.stringMatching(/jadx/u) });
 
       const listed = await missingJadx.callTool(
-        { name: "reaforge_list_analyses", arguments: {} },
+        { name: "nexrea_list_analyses", arguments: {} },
         undefined,
         { timeout: 60_000 },
       );
@@ -180,7 +180,7 @@ describe("reader error paths (real server)", () => {
     let aborted = false;
     const call = client.callTool(
       {
-        name: "reaforge_analyze",
+        name: "nexrea_analyze",
         arguments: {
           path: API_DEMOS_APK,
           include_resources: false,
@@ -233,7 +233,7 @@ describe("reader error paths (real server)", () => {
     for (let attempt = 0; attempt < 240 && cancelled === null; attempt += 1) {
       await delay(500);
       const listed = await client.callTool(
-        { name: "reaforge_list_analyses", arguments: {} },
+        { name: "nexrea_list_analyses", arguments: {} },
         undefined,
         { timeout: 60_000 },
       );

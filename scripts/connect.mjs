@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * REAforge connector: register the installed MCP server with local AI clients.
+ * Nexrea connector: register the installed MCP server with local AI clients.
  *
  * This script only writes client MCP configuration files (with backups) or
  * invokes a client's own `mcp add` command. It never starts an analysis and
@@ -15,8 +15,8 @@ import { createInterface } from "node:readline/promises";
 import { isatty } from "node:tty";
 import { fileURLToPath } from "node:url";
 
-const SERVER_KEY = "reaforge";
-const DISPLAY = "REAforge";
+const SERVER_KEY = "nexrea";
+const DISPLAY = "Nexrea";
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const args = process.argv.slice(2);
@@ -27,14 +27,14 @@ const target = positional[1] ?? null;
 const SELF = fileURLToPath(import.meta.url);
 const noColor =
   flags.has("--no-tui") ||
-  process.env.REAFORGE_NO_TUI === "1" ||
+  process.env.NEXREA_NO_TUI === "1" ||
   process.env.NO_COLOR !== undefined;
 
-const home = process.env.REAFORGE_HOME ?? PACKAGE_ROOT;
+const home = process.env.NEXREA_HOME ?? PACKAGE_ROOT;
 const combined =
   flags.has("--combined") ||
-  process.env.REAFORGE_COMBINED === "1" ||
-  process.env.REAFORGE_COMBINED === "true";
+  process.env.NEXREA_COMBINED === "1" ||
+  process.env.NEXREA_COMBINED === "true";
 const project = flags.has("--project");
 const serverFile = combined ? "combined-main.js" : "reader-main.js";
 const serverPath = join(home, "dist", "server", serverFile);
@@ -89,7 +89,7 @@ function quoteToml(value) {
 function tomlBlock() {
   const env = mcpEnv();
   const lines = [
-    `# >>> ${SERVER_KEY} (managed by reaforge-connect) >>>`,
+    `# >>> ${SERVER_KEY} (managed by nexrea-connect) >>>`,
     `[mcp_servers.${SERVER_KEY}]`,
     `command = ${quoteToml(nodePath)}`,
     `args = [${quoteToml(serverPath)}]`,
@@ -121,7 +121,7 @@ async function readJsonConfig(file) {
 async function backup(file) {
   if (!existsSync(file)) return null;
   const stamp = new Date().toISOString().replace(/[:.]/gu, "-");
-  const path = `${file}.reaforge-${stamp}.bak`;
+  const path = `${file}.nexrea-${stamp}.bak`;
   await copyFile(file, path);
   return path;
 }
@@ -146,9 +146,9 @@ async function writeJsonConfig(file, value, label) {
 async function writeTomlConfig(file, label) {
   let text = existsSync(file) ? await readFile(file, "utf8") : "";
   const block = tomlBlock();
-  if (text.includes(`# >>> ${SERVER_KEY} (managed by reaforge-connect) >>>`)) {
+  if (text.includes(`# >>> ${SERVER_KEY} (managed by nexrea-connect) >>>`)) {
     text = text.replace(
-      new RegExp(`# >>> ${SERVER_KEY} \\(managed by reaforge-connect\\) >>>[\\s\\S]*?# <<< ${SERVER_KEY} <<<\\n?`, "u"),
+      new RegExp(`# >>> ${SERVER_KEY} \\(managed by nexrea-connect\\) >>>[\\s\\S]*?# <<< ${SERVER_KEY} <<<\\n?`, "u"),
       block,
     );
   } else if (new RegExp(`^\\[mcp_servers\\.${SERVER_KEY}\\]`, "mu").test(text)) {
@@ -186,7 +186,7 @@ function envArgs(style) {
 }
 
 function opencode() {
-  if (!existsSync(serverPath)) fail(`Server not found at ${serverPath}. Run the REAforge installer first.`);
+  if (!existsSync(serverPath)) fail(`Server not found at ${serverPath}. Run the Nexrea installer first.`);
   run("opencode", [
     "mcp",
     "add",
@@ -201,7 +201,7 @@ function opencode() {
 }
 
 function claude() {
-  if (!existsSync(serverPath)) fail(`Server not found at ${serverPath}. Run the REAforge installer first.`);
+  if (!existsSync(serverPath)) fail(`Server not found at ${serverPath}. Run the Nexrea installer first.`);
   run("claude", [
     "mcp",
     "add",
@@ -267,7 +267,7 @@ async function vscodeEditor() {
   };
   await writeAtomic(file, `${json(existing)}\n`);
   console.log(`[${DISPLAY}] VS Code editor-managed: ${file}`);
-  console.log(`[${DISPLAY}] For the Copilot harness, use: reaforge-connect install vscode`);
+  console.log(`[${DISPLAY}] For the Copilot harness, use: nexrea-connect install vscode`);
   if (backupPath) console.log(`[${DISPLAY}] backup: ${backupPath}`);
 }
 
@@ -346,7 +346,7 @@ function doctor() {
   }
   console.log(`\nMode: ${combined ? "combined (all upstream REA tools + reader)" : "reader-only"}`);
   console.log(`Server: ${serverPath}`);
-  console.log(`State:  ${process.env.REAFORGE_STATE_DIR ?? join(homedir(), ".local", "state", "reaforge")}`);
+  console.log(`State:  ${process.env.NEXREA_STATE_DIR ?? join(homedir(), ".local", "state", "nexrea")}`);
   const core = checks.filter((item) =>
     ["node >= 22", "server build", "REA dependency"].includes(item.name),
   );
@@ -424,9 +424,9 @@ async function list() {
     const found = client.detect();
     console.log(`${found ? "found " : "  -   "} ${client.id.padEnd(14)} ${client.label}`);
   }
-  console.log(`\nInstall one: reaforge-connect install <client>`);
-  console.log(`Interactive: reaforge-connect menu`);
-  console.log(`Print JSON:  reaforge-connect print [opencode|vscode|codex]`);
+  console.log(`\nInstall one: nexrea-connect install <client>`);
+  console.log(`Interactive: nexrea-connect menu`);
+  console.log(`Print JSON:  nexrea-connect print [opencode|vscode|codex]`);
 }
 
 function tryOpenTty(path, flags) {
@@ -476,7 +476,7 @@ function openMenuIO() {
 }
 
 const DRAGON_FRAMES = [
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -487,7 +487,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -498,7 +498,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;~`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  O___oO~~ Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -509,7 +509,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;~~`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  o___oo~* Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -520,7 +520,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;~~`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  -___oo  Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -531,7 +531,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;~`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  @___oo* Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -542,7 +542,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -553,7 +553,7 @@ const DRAGON_FRAMES = [
  ||      /    \\)___)\\
  | \\____(      )___) )___
   \\______(_______;;; __;;;`,
-`      \\||/       REAforge __VERSION__
+`      \\||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\\  /\\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\\) ^\\/ _)
@@ -580,7 +580,7 @@ function renderMenu(version, color, frame = DRAGON_FRAMES.length - 1) {
   });
   return [
     "",
-    `  ${c("36", "\\||/")}  ${c("1", "REAforge")} ${c("32", version)} ${c("2", "client setup")}`,
+    `  ${c("36", "\\||/")}  ${c("1", "Nexrea")} ${c("32", version)} ${c("2", "client setup")}`,
     `        ${c("35", "Created by Mohammed Sayeed")}`,
     "",
     c("36", art),
@@ -632,7 +632,7 @@ async function menu() {
   if (io === null) {
     process.stdout.write(renderMenu(version, false));
     process.stdout.write(
-      "  No interactive terminal is available. Run `reaforge-connect menu` in a terminal to connect a client.\n",
+      "  No interactive terminal is available. Run `nexrea-connect menu` in a terminal to connect a client.\n",
     );
     return;
   }
@@ -642,7 +642,7 @@ async function menu() {
     process.env.NO_COLOR === undefined &&
     process.env.TERM !== "dumb";
   const reduction =
-    process.env.REAFORGE_NO_ANIMATION === "1" || Boolean(process.env.CI);
+    process.env.NEXREA_NO_ANIMATION === "1" || Boolean(process.env.CI);
   let rl = null;
   let connectMore = true;
   let firstMenu = true;
@@ -664,7 +664,7 @@ async function menu() {
       }
       const choice = answer.trim().toLowerCase();
       if (choice === "" || choice === "q" || choice === "skip") {
-        io.output.write("  Skipped. Run `reaforge-connect menu` any time.\n");
+        io.output.write("  Skipped. Run `nexrea-connect menu` any time.\n");
         break;
       }
       if (choice === "j") {
@@ -716,7 +716,7 @@ async function menu() {
       const again = await ask(rl, "\n  Connect another client? [y/N] ", 300_000);
       connectMore = again !== null && /^y(es)?$/iu.test(again.trim());
       if (!connectMore) {
-        io.output.write("  Done. `reaforge-connect list` shows configured clients.\n");
+        io.output.write("  Done. `nexrea-connect list` shows configured clients.\n");
       }
     }
   } finally {
@@ -726,14 +726,14 @@ async function menu() {
 }
 
 function usage() {
-  console.log(`REAforge connector
+  console.log(`Nexrea connector
 
 Usage:
-  reaforge-connect menu
-  reaforge-connect list
-  reaforge-connect install <client> [--project] [--combined]
-  reaforge-connect print [opencode|vscode|vscode-editor|codex|json] [--combined]
-  reaforge-connect doctor [--combined]
+  nexrea-connect menu
+  nexrea-connect list
+  nexrea-connect install <client> [--project] [--combined]
+  nexrea-connect print [opencode|vscode|vscode-editor|codex|json] [--combined]
+  nexrea-connect doctor [--combined]
 
 Clients:
   opencode        OpenCode global config (opencode mcp add --global)
@@ -748,9 +748,9 @@ Clients:
   json            Print a generic mcpServers JSON snippet
 
 Environment:
-  REAFORGE_HOME       Install directory (default ~/.local/share/reaforge)
-  REAFORGE_COMBINED=1  Use the combined server (302 tools) instead of reader-only (17)
-  REAFORGE_NO_CONNECT=1
+  NEXREA_HOME       Install directory (default ~/.local/share/nexrea)
+  NEXREA_COMBINED=1  Use the combined server (302 tools) instead of reader-only (17)
+  NEXREA_NO_CONNECT=1
                       Do not open the client menu automatically after install
   REA_JADX_MCP_JAR, REA_APKTOOL_COMMAND, REA_JADX_OPERATION_TIMEOUT_MS
                       Forwarded into the client MCP configuration
@@ -763,7 +763,7 @@ if (flags.has("--help") || flags.has("-h") || command === "help" || command === 
 }
 
 if (!existsSync(serverPath) && command !== "print" && command !== "doctor") {
-  fail(`Server not found at ${serverPath}. Run: curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.sh | bash`);
+  fail(`Server not found at ${serverPath}. Run: curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh | bash`);
 }
 
 switch (command) {
@@ -774,7 +774,7 @@ switch (command) {
     await list();
     break;
   case "install":
-    if (target === null) fail("Missing client. Try: reaforge-connect install opencode");
+    if (target === null) fail("Missing client. Try: nexrea-connect install opencode");
     if (target === "opencode") opencode();
     else if (target === "claude") claude();
     else if (target === "cursor") await cursor();
@@ -785,7 +785,7 @@ switch (command) {
     else if (target === "windsurf") await windsurf();
     else if (target === "claude-desktop") await claudeDesktop();
     else if (target === "json") printConfig("json");
-    else fail(`Unknown client '${target}'. Try: reaforge-connect list`);
+    else fail(`Unknown client '${target}'. Try: nexrea-connect list`);
     break;
   case "print":
     printConfig(target ?? "json");

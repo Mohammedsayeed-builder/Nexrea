@@ -1,8 +1,8 @@
 import { z } from "zod";
 export const analysisIdSchema = z
     .string()
-    .regex(/^reaforge_[0-9a-f]{32}$/u, "analysis_id must be a REAforge analysis id (reaforge_<32 hex>)")
-    .describe("Reader analysis id returned by reaforge_analyze.");
+    .regex(/^nexrea_[0-9a-f]{32}$/u, "analysis_id must be a Nexrea analysis id (nexrea_<32 hex>)")
+    .describe("Reader analysis id returned by nexrea_analyze.");
 const offset = z
     .number()
     .int()
@@ -195,7 +195,7 @@ export const inspectClassInput = z.strictObject({
         .string()
         .min(1)
         .max(1_000)
-        .describe("Exact top-level class name as reported by REA. Use reaforge_search to find names."),
+        .describe("Exact top-level class name as reported by REA. Use nexrea_search to find names."),
     method_limit: z
         .number()
         .int()
@@ -220,7 +220,7 @@ export const inspectMethodInput = z.strictObject({
         .min(0)
         .max(10_000)
         .optional()
-        .describe("Exact overload index from reaforge_inspect_class. Ambiguous names should be disambiguated explicitly."),
+        .describe("Exact overload index from nexrea_inspect_class. Ambiguous names should be disambiguated explicitly."),
 });
 export const traceReferencesInput = z.strictObject({
     analysis_id: analysisIdSchema,
@@ -280,7 +280,7 @@ export const reportInput = z.strictObject({
         .enum(["summary", "json", "markdown"])
         .optional()
         .default("summary")
-        .describe("summary returns the dossier overview; json/markdown persist a complete report under REAFORGE_REPORTS_DIR and return its path, size and SHA-256."),
+        .describe("summary returns the dossier overview; json/markdown persist a complete report under NEXREA_REPORTS_DIR and return its path, size and SHA-256."),
     write: z
         .boolean()
         .optional()

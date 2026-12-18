@@ -1,16 +1,16 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-  REAforge installer for Windows PowerShell.
+  Nexrea installer for Windows PowerShell.
 
 .DESCRIPTION
   Downloads the repository ZIP, installs pinned dependencies, builds the two
-  MCP servers, and creates reaforge.cmd, reaforge-combined.cmd and
-  reaforge-connect.cmd. Analyses in %LOCALAPPDATA%\REAforge\state are separate
+  MCP servers, and creates nexrea.cmd, nexrea-combined.cmd and
+  nexrea-connect.cmd. Analyses in %LOCALAPPDATA%\Nexrea\state are separate
   from the managed code directory and are not touched.
 
 .EXAMPLE
-  irm https://raw.githubusercontent.com/Mohammedsayeed-builder/REAforge/main/scripts/install.ps1 | iex
+  irm https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.ps1 | iex
 
 .EXAMPLE
   .\install.ps1 -Client opencode -Combined
@@ -18,16 +18,16 @@
 [CmdletBinding()]
 param(
   [Alias("Ref")]
-  [string]$Branch = $(if ($env:REAFORGE_REF) { $env:REAFORGE_REF } else { "main" }),
+  [string]$Branch = $(if ($env:NEXREA_REF) { $env:NEXREA_REF } else { "main" }),
 
   [Alias("Home")]
-  [string]$InstallDir = $env:REAFORGE_HOME,
+  [string]$InstallDir = $env:NEXREA_HOME,
 
-  [string]$BinDir = $env:REAFORGE_BIN_DIR,
-  [string]$Client = $env:REAFORGE_CLIENT,
+  [string]$BinDir = $env:NEXREA_BIN_DIR,
+  [string]$Client = $env:NEXREA_CLIENT,
 
-  [string]$Repo = $(if ($env:REAFORGE_REPO) { $env:REAFORGE_REPO } else { "Mohammedsayeed-builder/REAforge" }),
-  [string]$ZipUrl = $env:REAFORGE_TARBALL,
+  [string]$Repo = $(if ($env:NEXREA_REPO) { $env:NEXREA_REPO } else { "Mohammedsayeed-builder/Nexrea" }),
+  [string]$ZipUrl = $env:NEXREA_TARBALL,
 
   [switch]$Combined,
   [switch]$Build,
@@ -38,11 +38,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-$doBuild = $Build -or ($env:REAFORGE_BUILD -eq "1")
+$doBuild = $Build -or ($env:NEXREA_BUILD -eq "1")
 
 $DragonFrames = @(
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -55,7 +55,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -68,7 +68,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;~
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  O___oO~~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -81,7 +81,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;~~
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  o___oo~* Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -94,7 +94,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;~~
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  -___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -107,7 +107,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;~
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  @___oo* Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -120,7 +120,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  O___oo~ Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -133,7 +133,7 @@ $DragonFrames = @(
   \______(_______;;; __;;;
 '@
 @'
-      \||/       REAforge __VERSION__
+      \||/       Nexrea __VERSION__
       |  @___oo  Static Android analysis for MCP
     /\  /\   / (__,,,,|   Created by Mohammed Sayeed
    ) /^\) ^\/ _)
@@ -150,13 +150,13 @@ $DragonFrames = @(
 $dragonAnimate = $false
 try {
   $dragonAnimate = (-not [Console]::IsOutputRedirected) -and (-not $env:CI) -and
-    ($env:REAFORGE_NO_ANIMATION -ne "1") -and ($env:TERM -ne "dumb")
+    ($env:NEXREA_NO_ANIMATION -ne "1") -and ($env:TERM -ne "dumb")
 } catch {
   $dragonAnimate = $false
 }
 
-function Say([string]$Message) { Write-Host "[REAforge] $Message" }
-function Stop-Install([string]$Message) { throw "[REAforge] $Message" }
+function Say([string]$Message) { Write-Host "[Nexrea] $Message" }
+function Stop-Install([string]$Message) { throw "[Nexrea] $Message" }
 function Write-Dragon([string]$Message) { Write-Host "  \||/  $Message" -ForegroundColor Cyan }
 
 function Show-TuiBanner {
@@ -212,7 +212,7 @@ function Show-TuiBanner {
 
 if (-not $InstallDir) {
   $base = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME ".local" }
-  $InstallDir = Join-Path $base "REAforge"
+  $InstallDir = Join-Path $base "Nexrea"
 }
 if (-not $BinDir) { $BinDir = Join-Path $InstallDir "bin" }
 
@@ -238,17 +238,17 @@ $npmVersion = (& $npmPath --version 2>$null | Select-Object -First 1)
 if (-not $npmVersion) { $npmVersion = "unknown" }
 
 Write-Host ""
-Write-Host "  \||/  REAforge installer" -ForegroundColor Cyan
+Write-Host "  \||/  Nexrea installer" -ForegroundColor Cyan
 Write-Host "        Created by Mohammed Sayeed" -ForegroundColor Magenta
 Write-Host "  @ $Repo@$Branch" -ForegroundColor DarkGray
 Write-Host ""
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("reaforge-install-" + [guid]::NewGuid().ToString("N"))
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("nexrea-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
   $zip = Join-Path $tmp "source.zip"
   $url = if ($ZipUrl) { $ZipUrl } else { "https://codeload.github.com/$Repo/zip/$Branch" }
-  Write-Dragon "Downloading REAforge source"
+  Write-Dragon "Downloading Nexrea source"
   Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
   Write-Dragon "OK  source archive downloaded"
 
@@ -257,7 +257,7 @@ try {
   $src = Get-ChildItem -Path $extract -Directory | Select-Object -First 1
   if (-not $src) { Stop-Install "the downloaded archive is empty." }
   if (-not (Test-Path (Join-Path $src.FullName "package.json"))) {
-    Stop-Install "the downloaded archive does not look like REAforge (package.json missing)."
+    Stop-Install "the downloaded archive does not look like Nexrea (package.json missing)."
   }
   if (-not (Test-Path (Join-Path $src.FullName "package-lock.json"))) {
     Stop-Install "package-lock.json is missing; refusing an unpinned install."
@@ -265,7 +265,7 @@ try {
 
   $pkg = Get-Content (Join-Path $src.FullName "package.json") -Raw | ConvertFrom-Json
   $version = $pkg.version
-  $marker = Join-Path $InstallDir ".reaforge-install"
+  $marker = Join-Path $InstallDir ".nexrea-install"
   $action = if (Test-Path $marker) { "Update" } else { "Install" }
   Show-TuiBanner -Version $version -Action $action -NpmVersion $npmVersion
 
@@ -278,11 +278,11 @@ try {
   New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
   if (Test-Path $marker) {
     Get-ChildItem -Force $InstallDir |
-      Where-Object { $_.Name -ne ".reaforge-install" } |
+      Where-Object { $_.Name -ne ".nexrea-install" } |
       Remove-Item -Recurse -Force
   }
   Get-ChildItem -Force $src.FullName | Copy-Item -Destination $InstallDir -Recurse -Force
-  Set-Content -Path $marker -Value "REAforge managed install. Re-run scripts/install.ps1 to replace it." -Encoding ASCII
+  Set-Content -Path $marker -Value "Nexrea managed install. Re-run scripts/install.ps1 to replace it." -Encoding ASCII
 
   Push-Location $InstallDir
   try {
@@ -324,16 +324,16 @@ try {
   if (-not $NoLink) {
     New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
     $wrappers = @{
-      "reaforge" = "dist\server\reader-main.js"
-      "reaforge-combined" = "dist\server\combined-main.js"
-      "reaforge-connect" = "scripts\connect.mjs"
+      "nexrea" = "dist\server\reader-main.js"
+      "nexrea-combined" = "dist\server\combined-main.js"
+      "nexrea-connect" = "scripts\connect.mjs"
     }
     foreach ($name in $wrappers.Keys) {
       $target = Join-Path $InstallDir $wrappers[$name]
       $content = "@echo off`r`n`"$nodePath`" `"$target`" %*`r`n"
       Set-Content -Path (Join-Path $BinDir "$name.cmd") -Value $content -Encoding ASCII
     }
-    Say "Commands: $BinDir\reaforge.cmd, reaforge-combined.cmd, reaforge-connect.cmd"
+    Say "Commands: $BinDir\nexrea.cmd, nexrea-combined.cmd, nexrea-connect.cmd"
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     if (($userPath -split ";") -notcontains $BinDir) {
       Say "Add to PATH (new terminals): [Environment]::SetEnvironmentVariable('Path', '$BinDir;' + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')"
@@ -341,21 +341,21 @@ try {
   }
 
   Write-Host ""
-  Write-Host "  \||/  REAforge $version installed" -ForegroundColor Green
+  Write-Host "  \||/  Nexrea $version installed" -ForegroundColor Green
   Write-Host "        Created by Mohammed Sayeed" -ForegroundColor Magenta
   Write-Host "  Location  $InstallDir" -ForegroundColor White
   Write-Host ""
 
   if ($Client) {
     $connect = if ($env:OS -eq "Windows_NT") {
-      Join-Path $BinDir "reaforge-connect.cmd"
+      Join-Path $BinDir "nexrea-connect.cmd"
     } else {
       Join-Path $InstallDir "scripts/connect.mjs"
     }
     if (-not (Test-Path $connect)) { Stop-Install "cannot register $Client because -NoLink was used." }
     $arguments = @("install", $Client)
     if ($Combined) {
-      $env:REAFORGE_COMBINED = "1"
+      $env:NEXREA_COMBINED = "1"
       $arguments += "--combined"
     }
     if ($env:OS -eq "Windows_NT") {
@@ -372,7 +372,7 @@ try {
       (-not [Console]::IsInputRedirected) -and (-not [Console]::IsOutputRedirected)
     if ($interactive) {
       $connect = if ($env:OS -eq "Windows_NT") {
-        Join-Path $BinDir "reaforge-connect.cmd"
+        Join-Path $BinDir "nexrea-connect.cmd"
       } else {
         Join-Path $InstallDir "scripts/connect.mjs"
       }
@@ -386,13 +386,13 @@ try {
           & $nodePath $connect @menuArgs
         }
         if ($LASTEXITCODE -ne 0) {
-          Say "Client setup exited with code $LASTEXITCODE; run reaforge-connect menu to retry."
+          Say "Client setup exited with code $LASTEXITCODE; run nexrea-connect menu to retry."
         }
       }
     }
-    Say "Next: reaforge-connect doctor"
-    Say "      reaforge-connect menu             # choose a client and connect it"
-    Say "      reaforge-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
+    Say "Next: nexrea-connect doctor"
+    Say "      nexrea-connect menu             # choose a client and connect it"
+    Say "      nexrea-connect install opencode # or claude, cursor, codex, gemini, vscode, windsurf"
   }
 }
 finally {

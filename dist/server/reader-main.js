@@ -8,6 +8,6 @@ const service = new ReaderService({ config });
 const bundle = createReaderServer(service, config);
 const transport = new StdioServerTransport();
 await bundle.server.connect(transport);
-installShutdown({ server: bundle.server, service, label: "REAforge" });
-console.error(`[REAforge] ready: ${bundle.tools.length} reader tools, state=${config.stateDir}, reports=${config.reportsDir}`);
+installShutdown({ server: bundle.server, service, label: "Nexrea" });
+console.error(`[Nexrea] ready: ${bundle.tools.length} reader tools, state=${config.stateDir}, reports=${config.reportsDir}`);
 //# sourceMappingURL=reader-main.js.map

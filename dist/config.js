@@ -80,8 +80,8 @@ const DEFAULT_ENV_KEYS = [
 ];
 export function loadConfig(env = process.env) {
     const home = env.HOME ?? homedir();
-    const stateDir = resolve(env.REAFORGE_STATE_DIR ?? join(home, ".local", "state", "reaforge"));
-    const reportsDir = resolve(env.REAFORGE_REPORTS_DIR ?? join(stateDir, "reports"));
+    const stateDir = resolve(env.NEXREA_STATE_DIR ?? join(home, ".local", "state", "nexrea"));
+    const reportsDir = resolve(env.NEXREA_REPORTS_DIR ?? join(stateDir, "reports"));
     const command = env.REA_MCP_COMMAND?.trim();
     const args = parseArgs(env.REA_MCP_ARGS);
     const extraEnv = parseEnv(env.REA_MCP_ENV_JSON);
@@ -109,11 +109,11 @@ export function loadConfig(env = process.env) {
         reaArgs,
         reaCwd,
         reaEnv,
-        reaTimeoutMs: positiveInt(env.REAFORGE_REA_TIMEOUT_MS, 600_000),
-        maxOutputChars: positiveInt(env.REAFORGE_MAX_OUTPUT_CHARS, 24_000),
-        maxStoredEvidence: positiveInt(env.REAFORGE_MAX_STORED_EVIDENCE, 500),
-        maxGraphNodes: positiveInt(env.REAFORGE_MAX_GRAPH_NODES, 2_000),
-        maxGraphEdges: positiveInt(env.REAFORGE_MAX_GRAPH_EDGES, 4_000),
+        reaTimeoutMs: positiveInt(env.NEXREA_REA_TIMEOUT_MS, 600_000),
+        maxOutputChars: positiveInt(env.NEXREA_MAX_OUTPUT_CHARS, 24_000),
+        maxStoredEvidence: positiveInt(env.NEXREA_MAX_STORED_EVIDENCE, 500),
+        maxGraphNodes: positiveInt(env.NEXREA_MAX_GRAPH_NODES, 2_000),
+        maxGraphEdges: positiveInt(env.NEXREA_MAX_GRAPH_EDGES, 4_000),
     };
 }
 export const config = loadConfig();

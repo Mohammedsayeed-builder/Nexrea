@@ -1,13 +1,12 @@
 # Completion report
 
-Date: 2026-12-14  
-Project: **REAforge** (`https://github.com/Mohammedsayeed-builder/REAforge`)  
-Upstream: `rea-agents@7.1.0` (tag commit
-`57fb885602b99388366fd3a55d2c0dbf3ac12ac3`, 285 tools)
+- Date: 2026-12-17
+- Project: **Nexrea 2.0.0** (`https://github.com/Mohammedsayeed-builder/Nexrea`)
+- Upstream: `rea-agents@7.1.0` (tag commit `57fb885602b99388366fd3a55d2c0dbf3ac12ac3`, 285 tools)
 
 ## Delivered
 
-1. **Reader-only MCP server** — 17 strict, annotated `reaforge_*` tools.
+1. **Reader-only MCP server** — 17 strict, annotated `nexrea_*` tools.
 2. **Combined MCP server** — all 285 upstream REA tools listed unchanged, plus
    the 17 reader tools (302 total), with fail-closed collision checks.
 3. **Real analysis orchestration** — package/manifest facts, components,
@@ -19,10 +18,10 @@ Upstream: `rea-agents@7.1.0` (tag commit
    integrity checks.
 5. **Persistence and reports** — restart-safe analyses, atomic state writes,
    mode-`0600` JSON/Markdown dossiers with SHA-256 and byte size.
-6. **Tests** — 93 unit tests and 26 real-process integration tests.
+6. **Tests** — 101 unit tests in 15 files and 26 real-process integration tests in 4 files.
 7. **Documentation** — `README.md`, `SECURITY.md`, this report and `LICENSE`.
 8. **Distribution** — one-line POSIX and PowerShell installers, generated
-   `reaforge` / `reaforge-combined` commands, and `reaforge-connect` for
+   `nexrea` / `nexrea-combined` commands, and `nexrea-connect` for
    OpenCode, Claude Code, Cursor, Codex, Gemini CLI, VS Code/Copilot, Windsurf
    and Claude Desktop.
 
@@ -49,7 +48,7 @@ part of the package. The integration harness sets provider paths and a
 ## Commands and results
 
 ```bash
-cd reaforge
+cd Nexrea
 npm run build
 ```
 
@@ -60,13 +59,13 @@ Result: TypeScript compilation succeeded; `dist/server/reader-main.js` and
 PATH=/tmp/opencode/node-v24.22.1-linux-arm64/bin:$PATH npm test
 ```
 
-Result: **13 files, 93 tests passed**.
+Result: **15 files, 101 tests passed**.
 
 ```bash
 PATH=/tmp/opencode/node-v24.22.1-linux-arm64/bin:$PATH npm run test:integration
 ```
 
-Result: **4 files, 26 tests passed**, 216.99 s. No orphaned
+Result: **4 files, 26 tests passed**, 302.02 s. No orphaned
 `rea.mjs`/JADX/Apktool/vitest processes remained after the run.
 
 The upstream was upgraded from 7.0.0 to 7.1.0 during completion because 7.1.0
@@ -83,7 +82,7 @@ runtime. This is a host tooling constraint, not a server requirement.
 ### Catalog and proxy fidelity
 
 - Reader-only server advertises exactly 17 tools, all in the
-  `reaforge_*` namespace, with object input schemas, descriptions and
+  `nexrea_*` namespace, with object input schemas, descriptions and
   `openWorldHint: false`.
 - Direct REA advertises 285 tools.
 - Combined server advertises 302 tools: the 285 upstream tools first, in the
@@ -140,12 +139,12 @@ Observed and asserted facts:
 
 ### Reports and persistence
 
-- JSON report path is `<REAFORGE_REPORTS_DIR>/<analysis_id>.json`; file mode
+- JSON report path is `<NEXREA_REPORTS_DIR>/<analysis_id>.json`; file mode
   is `0600`; schema is `1.0`.
 - Report includes generator identity, `static_only: true`, full analysis,
   dossier, target SHA-256, zero unresolved Evidence, and the static-only
   disclaimer.
-- Markdown report path is `<REAFORGE_REPORTS_DIR>/<analysis_id>.md`; file mode
+- Markdown report path is `<NEXREA_REPORTS_DIR>/<analysis_id>.md`; file mode
   is `0600`; includes identity, coverage, findings, evidence index and no
   `undefined` placeholders.
 - A fresh reader process lists the persisted analysis and returns the same
@@ -203,7 +202,7 @@ The following are **not** claimed by this work:
 - Cancellation cleanup of provider children is best-effort.
 - `npm audit --omit=dev` still reports 3 moderate advisories in `frida`’s
   `minimatch` dependency. `frida` is an optional upstream REA dependency, is
-  not used by any `reaforge_*` static path, and is not invoked by this
+  not used by any `nexrea_*` static path, and is not invoked by this
   project’s tests. The earlier critical `cross-spawn` advisories were removed
   by the 7.1.0 upgrade.
 
@@ -211,10 +210,10 @@ The following are **not** claimed by this work:
 
 1. Install Node 24 on Linux, JDK 17+ and the pinned npm dependencies.
 2. Provide the verified APK, JADX all-JAR and Apktool launcher via
-   `REAFORGE_FIXTURES_DIR`.
+   `NEXREA_FIXTURES_DIR`.
 3. Run `npm run build`, `npm test`, then `npm run test:integration` with the
    Linux Node on `PATH`.
 4. Optionally register `dist/server/reader-main.js` in an MCP client and run
-   `reaforge_capabilities` followed by `reaforge_analyze`.
+   `nexrea_capabilities` followed by `nexrea_analyze`.
 
 See `README.md` for configuration and `SECURITY.md` for the threat model.

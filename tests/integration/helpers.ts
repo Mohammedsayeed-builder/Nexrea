@@ -9,7 +9,7 @@ import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 
 export const PROJECT_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const FIXTURES_DIR =
-  process.env.REAFORGE_FIXTURES_DIR ?? join(tmpdir(), "opencode", "apk_reader", "fixtures");
+  process.env.NEXREA_FIXTURES_DIR ?? join(tmpdir(), "opencode", "apk_reader", "fixtures");
 export const API_DEMOS_APK = join(FIXTURES_DIR, "ApiDemos-debug.apk");
 export const API_DEMOS_SHA256 =
   "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686";
@@ -22,7 +22,7 @@ export function assertFixturesPresent(): void {
   );
   if (missing.length > 0) {
     throw new Error(
-      `Real integration fixtures are missing: ${missing.join(", ")}. Set REAFORGE_FIXTURES_DIR to a directory containing the verified ApiDemos APK, the JADX 0.8.0 all-JAR and the Apktool launcher.`,
+      `Real integration fixtures are missing: ${missing.join(", ")}. Set NEXREA_FIXTURES_DIR to a directory containing the verified ApiDemos APK, the JADX 0.8.0 all-JAR and the Apktool launcher.`,
     );
   }
 }
@@ -47,8 +47,8 @@ export function serverEnv(options: {
     REA_JADX_HEAP_MIB: process.env.REA_JADX_HEAP_MIB ?? "1406",
     REA_JADX_OPERATION_TIMEOUT_MS:
       process.env.REA_JADX_OPERATION_TIMEOUT_MS ?? "600000",
-    REAFORGE_STATE_DIR: options.stateDir,
-    REAFORGE_REPORTS_DIR: options.reportsDir,
+    NEXREA_STATE_DIR: options.stateDir,
+    NEXREA_REPORTS_DIR: options.reportsDir,
     ...options.overrides,
   });
   return env;
@@ -64,7 +64,7 @@ export async function connectStdio(options: {
     command: options.command,
     args: [...options.args],
     env: options.env,
-    stderr: process.env.REAFORGE_TEST_STDERR === "1" ? "inherit" : "ignore",
+    stderr: process.env.NEXREA_TEST_STDERR === "1" ? "inherit" : "ignore",
   });
   const client = new Client({ name: options.name, version: "1.0.0" });
   await client.connect(transport, { timeout: 120_000 });
@@ -79,7 +79,7 @@ export async function connectReader(
     command,
     args: [join(PROJECT_ROOT, "dist/server/reader-main.js")],
     env,
-    name: "reaforge-integration",
+    name: "nexrea-integration",
   });
 }
 
@@ -91,7 +91,7 @@ export async function connectCombined(
     command,
     args: [join(PROJECT_ROOT, "dist/server/combined-main.js")],
     env,
-    name: "reaforge-combined-integration",
+    name: "nexrea-combined-integration",
   });
 }
 

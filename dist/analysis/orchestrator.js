@@ -648,7 +648,7 @@ export class ReaderService {
                 content_truncated: included.length < markdown.length,
                 markdown: included,
                 summary: reportSummary,
-                note: "Markdown was rendered without writing a file. When it exceeds REAFORGE_MAX_OUTPUT_CHARS it is truncated here; set write=true to persist the complete report.",
+                note: "Markdown was rendered without writing a file. When it exceeds NEXREA_MAX_OUTPUT_CHARS it is truncated here; set write=true to persist the complete report.",
             };
         }
         const path = await writeReportFile({
@@ -956,7 +956,7 @@ export class ReaderService {
                 status: record.status,
                 summary: recordSummary(record),
                 diagnostics: record.diagnostics,
-                next: "Use reaforge_summary, reaforge_findings, reaforge_features or reaforge_report to page results. Inspect only classes/methods you need; the APK was not executed.",
+                next: "Use nexrea_summary, nexrea_findings, nexrea_features or nexrea_report to page results. Inspect only classes/methods you need; the APK was not executed.",
             };
         }
         catch (error) {
