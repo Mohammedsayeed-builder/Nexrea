@@ -11,7 +11,7 @@ answered an MCP `initialize` request with `Nexrea 2.0.0` and listed 17
 
 | Item | Value |
 | --- | --- |
-| Date | 2026-12-17 |
+| Date | 2026-12-17 to 2026-12-18 |
 | Host | Debian 13 (trixie), aarch64, proot/Termux userland |
 | Node | 24.22.1 (`/tmp/opencode/node-v24.22.1-linux-arm64`); host Node 26.13.1 |
 | npm | 11.19.1 (bundled with Node 24.22.1); 12.2.3 (host Termux npm) |
@@ -19,9 +19,9 @@ answered an MCP `initialize` request with `Nexrea 2.0.0` and listed 17
 | pnpm | 10.34.10 |
 | PowerShell | 7.7.1 (Linux `pwsh`) |
 | Java | OpenJDK 21.0.13.1 |
-| Package | `nexrea-mcp@2.0.0` local tarball (install row 3 used the `38fda2e1…` pack; final publish pack after README wording edits is `af0308ed…`, same `dist/` and `scripts/`) |
-| Source | workspace tree at 2.0.0 |
-| Release | not created yet at the time of the local rows below |
+| Package | `nexrea-mcp@2.0.0`; registry tarball shasum `af0308ed…` (local rows 3 and 6–9 used the earlier `38fda2e1…` pack with the same `dist/` and `scripts/`) |
+| Source | workspace tree at 2.0.0; published GitHub release assets |
+| Release | `v2.0.0` with `Nexrea-v2.0.0.tar.gz` + `.sha256` |
 
 The host is ARM64 Linux inside proot, not a native Windows or macOS machine.
 Those platform rows are marked accordingly.
@@ -58,6 +58,10 @@ and in redirected non-TTY output for the static fallback.
 | 7 | POSIX installer re-run, non-TTY static fallback | same command with stdout/stderr redirected | PASS (exit 0, 272 s; 1,448 bytes, 0 ESC bytes; static dragon frame, `Version 2.0.0`, `Action Update`, `Nexrea 2.0.0 installed`; `doctor` OK; handshake `Nexrea 2.0.0`, 17 tools) |
 | 8 | PowerShell installer, local ZIP, Linux `pwsh`, PTY | `pwsh -NoProfile -File scripts/install.ps1 -InstallDir DIR -BinDir DIR -ZipUrl http://127.0.0.1:PORT/nexrea-src-2.0.0.zip -NoConnect` | PASS (exit 0, 198 s; prebuilt `dist`; dragon PTY animated, 7 cursor-ups, `Version 2.0.0`, `Action Install`, `Nexrea 2.0.0 installed`; `.cmd` wrappers written; `doctor` OK; handshake `Nexrea 2.0.0`, 17 tools) |
 | 9 | PowerShell installer, non-TTY static fallback | `NEXREA_NO_ANIMATION=1 CI=1 pwsh -NoProfile -File scripts/install.ps1 ... -NoConnect -NoLink` with redirected output | PARTIAL (static banner verified: 759 bytes, 0 ESC bytes, `Version 2.0.0`, `Action Install`; `npm ci` failed with `ENOTCACHED` in the isolated offline retry, so the install, `doctor` and handshake were not completed) |
+| 10 | npm 12, npm registry, scripts skipped | `npm install -g --prefix DIR --install-strategy=shallow --ignore-scripts --no-audit --no-fund nexrea-mcp@2.0.0` | PASS (npm 12.2.3, 135 packages in 386 s; three bin symlinks; `doctor` Node/build/REA OK; handshake `Nexrea 2.0.0`, 17 tools) |
+| 11 | Bun, npm registry | `bun add -g nexrea-mcp@2.0.0` | PASS (Bun 1.4.5, 132 packages in 70 s; two postinstalls blocked by Bun's default trust policy; three bin symlinks; `doctor` OK; handshake `Nexrea 2.0.0`, 17 tools) |
+| 12 | Bun, `bunx` registry execution | `bun x --package nexrea-mcp@2.0.0 nexrea-connect doctor` | PASS (108 s; 719 packages resolved, downloaded and extracted; `doctor` OK; handshake `Nexrea 2.0.0`, 17 tools) |
+| 13 | GitHub Release archive, POSIX static | download `Nexrea-v2.0.0.tar.gz` + `.sha256`; `NEXREA_NO_ANIMATION=1 CI=1 NEXREA_TARBALL=... bash scripts/install.sh --home DIR --bin-dir DIR --no-connect` | PASS (checksum OK; 1,562 s; prebuilt `dist`; 0 ESC bytes; three wrappers; `doctor` OK; handshake `Nexrea 2.0.0`, 17 tools) |
 
 ### Evidence notes
 
@@ -114,6 +118,26 @@ test `HOME` had an empty npm cache; it is recorded as partial, not a pass.
 The `.cmd` wrappers are Windows command files; they were written on Linux
 but cannot be executed natively here.
 
+**10–12. Live registry installs (npm 12, Bun, bunx).** The host npm 12.2.3
+installed `nexrea-mcp@2.0.0` from the public registry into an isolated prefix
+with `--install-strategy=shallow --ignore-scripts` (135 packages, 386 s),
+created the three bin symlinks, and the host Node 26.13.1 passed `doctor` and
+the MCP handshake (`Nexrea 2.0.0`, 17 `nexrea_*` tools). Bun 1.4.5 installed
+the registry package globally in 70 s (132 packages; Bun reported two
+postinstalls blocked by its default trust policy, but the three bin symlinks,
+`doctor` and handshake all passed). `bun x --package nexrea-mcp@2.0.0
+nexrea-connect doctor` resolved and extracted the package in 108 s and
+printed the Node/build/REA `OK` lines; a handshake against the cached
+`reader-main.js` returned `Nexrea 2.0.0` and 17 tools.
+
+**13. GitHub Release archive.** The two published release assets were
+downloaded from the `v2.0.0` release URL; `sha256sum -c` reported `OK`. The
+extracted archive contained `nexrea-mcp` 2.0.0 with no old-brand text, and
+its POSIX installer ran in non-TTY mode (`NEXREA_NO_ANIMATION=1 CI=1`) using
+the prebuilt `dist`: exit 0 after 1,562 s, zero ESC bytes, `Version 2.0.0`,
+`Action Install`, three bin wrappers, `doctor` OK and handshake `Nexrea
+2.0.0`, 17 tools.
+
 ## Not yet live-tested for 2.0.0
 
 The following methods are documented but were **not** executed against the
@@ -121,12 +145,9 @@ The following methods are documented but were **not** executed against the
 
 | Method | Exact command shape | Status |
 | --- | --- | --- |
-| npm 12, npm registry, scripts skipped | `npm install -g --prefix DIR --install-strategy=shallow --ignore-scripts ... nexrea-mcp@2.0.0` | not run yet |
-| Bun, npm registry | `bun add -g nexrea-mcp@2.0.0`; `bunx ...` | not run yet |
-| pnpm, npm registry | `pnpm add -g nexrea-mcp@2.0.0`; `pnpm dlx ...` | not run yet |
+| pnpm, npm registry | `pnpm add -g nexrea-mcp@2.0.0` | not run yet |
 | POSIX one-line installer, live raw `main`, PTY | `curl -fsSL https://raw.githubusercontent.com/Mohammedsayeed-builder/Nexrea/main/scripts/install.sh \| bash -s -- --home DIR --bin-dir DIR --no-connect` | not run yet |
 | Bun, GitHub spec pinning tag `v2.0.0` | `bun add -g github:Mohammedsayeed-builder/Nexrea#v2.0.0` | not run yet |
-| Release archive | download `Nexrea-v2.0.0.tar.gz` + `.sha256` from the GitHub Release | not run yet |
 | npm 12 registry with lifecycle scripts | `npm install -g --install-strategy=shallow --allow-scripts=nexrea-mcp nexrea-mcp@2.0.0` | not run for 2.0.0 |
 | npx, npm registry | `npx -y -p nexrea-mcp@2.0.0 nexrea-connect doctor` | not run for 2.0.0 |
 | pnpm dlx, npm registry | `pnpm dlx --package=nexrea-mcp@2.0.0 nexrea-connect doctor` | not run for 2.0.0 |
@@ -168,7 +189,14 @@ binaries outside the source checkout and for stray test directories under
 - Native Windows `cmd.exe` execution of generated `.cmd` wrappers.
 - Native macOS execution.
 - Homebrew formula/tap installation for 2.0.0.
-- npm/pnpm GitHub-spec installs, `git clone` + build, npx and pnpm dlx for
-  2.0.0.
+- pnpm registry (`pnpm add -g`) and `pnpm dlx` for 2.0.0.
+- The POSIX one-line installer fetched live from raw `main` for 2.0.0.
+- npm 12 with lifecycle scripts allowed (`--allow-scripts=nexrea-mcp`).
+- npm/pnpm GitHub-spec installs and Bun's GitHub tag spec for 2.0.0.
+- `npx` registry execution and `git clone` + build for 2.0.0.
+- Lifecycle-script execution: every passing registry/banner row used
+  `--ignore-scripts`, `--no-connect` or a non-TTY fallback; interactive
+  post-install client registration through the installer was not exercised
+  end-to-end in these rows (registration was tested separately).
 - A live MCP client session in a GUI; only stdio handshakes and config files
   were checked.
