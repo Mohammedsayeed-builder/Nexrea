@@ -1,4 +1,4 @@
-import { oneLine } from "../util/text.js";
+import { isRecord, oneLine } from "../util/text.js";
 import { READER_NAME, READER_VERSION } from "../version.js";
 const integrityOf = (record) => {
     const known = new Set(record.evidence.map((item) => item.evidence_id));
@@ -315,7 +315,10 @@ export function buildDossierOverview(dossier) {
         limitations: dossier.limitations.slice(0, 15),
         unknowns: dossier.unknowns.slice(0, 10),
         next_investigations: dossier.next_investigations.slice(0, 10),
-        diagnostics: dossier.diagnostics.slice(0, 10),
+        diagnostics: dossier.diagnostics.slice(0, 10).map((diagnostic) => {
+            const { details: _details, ...compact } = diagnostic;
+            return compact;
+        }),
         plan: dossier.plan.map((step) => ({
             id: step.id,
             label: step.label,
@@ -559,7 +562,13 @@ export function renderMarkdown(record, dossier) {
     lines.push(dossier.diagnostics.length === 0
         ? "_No diagnostics._"
         : dossier.diagnostics
-            .map((diagnostic) => `- **${diagnostic.code}**${diagnostic.tool === null ? "" : ` (${diagnostic.tool})`}: ${diagnostic.message}${diagnostic.remediation === null ? "" : ` Remedy: ${diagnostic.remediation}`}`)
+            .map((diagnostic) => {
+            const details = diagnostic.details;
+            const reason = details !== undefined && isRecord(details.diagnostics)
+                ? details.diagnostics.reason
+                : undefined;
+            return `- **${diagnostic.code}**${diagnostic.tool === null ? "" : ` (${diagnostic.tool})`}: ${diagnostic.message}${typeof reason === "string" ? ` Reason: ${reason}` : ""}${diagnostic.remediation === null ? "" : ` Remedy: ${diagnostic.remediation}`}`;
+        })
             .join("\n"));
     lines.push("");
     lines.push("## Analysis plan");

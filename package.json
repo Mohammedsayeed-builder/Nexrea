@@ -1,6 +1,6 @@
 {
   "name": "nexrea-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Static, evidence-led APK understanding MCP server built on the upstream REA MCP server, with one-command install and client registration.",
   "license": "MIT",
   "type": "module",
@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "scripts",
+    ".opencode/skills",
     "README.md",
     "SECURITY.md",
     "COMPLETION_REPORT.md",

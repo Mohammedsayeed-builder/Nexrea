@@ -381,7 +381,12 @@ export class ReaderService {
           (component.exported === null && component.exported_default === true);
         if (exported !== query.exported) return false;
       }
-      if (query.missing_permission === true && component.permission !== null) return false;
+      if (
+        query.missing_permission === true &&
+        !(component.permission === null && component.permission_source !== "declared")
+      ) {
+        return false;
+      }
       if (
         search.length > 0 &&
         !component.name.toLowerCase().includes(search) &&
@@ -576,10 +581,26 @@ export class ReaderService {
   ): Promise<Record<string, unknown>> {
     const record = await this.#store.get(analysisId);
     const search = query.search?.trim().toLowerCase() ?? "";
+    const offset = clamp(query.offset, 0, 0, 100_000);
+    const limit = clamp(query.limit, 25, 1, 100);
     const filtered = record.classes.filter(
       (item) => search.length === 0 || item.class_name.toLowerCase().includes(search),
     );
-    const page = pageOf(filtered, query.offset ?? 0, clamp(query.limit, 25, 1, 100));
+    const page = pageOf(filtered, offset, limit);
+    const methodsPage = pageOf(
+      record.methods.filter(
+        (item) => search.length === 0 || item.class_name.toLowerCase().includes(search),
+      ),
+      offset,
+      limit,
+    );
+    const tracesPage = pageOf(
+      record.traces.filter(
+        (item) => search.length === 0 || item.class_name.toLowerCase().includes(search),
+      ),
+      offset,
+      limit,
+    );
     return {
       analysis_id: analysisId,
       total: page.total,
@@ -594,7 +615,9 @@ export class ReaderService {
         inner_classes: item.inner_classes.length,
         evidence_id: item.evidence_id,
       })),
-      methods: record.methods.map((item) => ({
+      methods_total: methodsPage.total,
+      methods_next_offset: methodsPage.next_offset,
+      methods: methodsPage.items.map((item) => ({
         class_name: item.class_name,
         method_name: item.method_name,
         overload_index: item.overload_index,
@@ -602,14 +625,16 @@ export class ReaderService {
         representation: item.representation,
         evidence_id: item.evidence_id,
       })),
-      traces: record.traces.map((trace) => ({
+      traces_total: tracesPage.total,
+      traces_next_offset: tracesPage.next_offset,
+      traces: tracesPage.items.map((trace) => ({
         class_name: trace.class_name,
         method_name: trace.method_name,
         total: trace.total,
         evidence_id: trace.evidence_id,
       })),
       note:
-        "Only explicitly inspected classes and methods are listed. Absence from this list is not absence from the APK.",
+        "Only explicitly inspected classes, methods and traces are listed; all three arrays share the search/offset/limit page. Absence from this list is not absence from the APK.",
     };
   }
 
@@ -2287,7 +2312,8 @@ export class ReaderService {
       config: this.#config,
       record,
     });
-    draft.status = "running";
+    // Preserve the persisted status (e.g. "complete") when enriching an
+    // existing analysis; AnalysisDraft defaults to "running" for new drafts.
     return draft;
   }
 

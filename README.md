@@ -96,7 +96,7 @@ unchanged; the static-only guarantee applies only to `nexrea_*` tools.
 | Bun (from GitHub) | `bun add -g github:Mohammedsayeed-builder/Nexrea` |
 | pnpm (registry) | `pnpm add -g nexrea-mcp` / `pnpm dlx --package=nexrea-mcp nexrea-connect doctor` |
 | pnpm (from GitHub) | `pnpm add -g github:Mohammedsayeed-builder/Nexrea` |
-| Homebrew | `brew install Mohammedsayeed-builder/nexrea/nexrea` |
+| Homebrew | `brew install Mohammedsayeed-builder/nexrea/nexrea` (tap not published yet) |
 | git | `git clone https://github.com/Mohammedsayeed-builder/Nexrea.git` then `npm ci && npm run build` |
 
 After any package-manager install, run `nexrea-connect menu` to choose a
@@ -158,8 +158,10 @@ call, and the APK is only ever read as a file, never installed or executed.
    computes the file's SHA-256 and records size and digest as the target
    identity.
 2. **Connect to REA** (`rea-agents@7.1.0 mcp` over stdio). The reader checks
-   the 285-tool catalog, required tool contracts and schema fingerprints before
-   collecting anything. Incompatible catalogs fail closed.
+   the tool catalog, required tool contracts and version compatibility, and
+   computes catalog/schema fingerprints reported by `nexrea_capabilities`
+   before collecting anything. Incompatible required contracts fail closed;
+   fingerprints are informational rather than pinned.
 3. **Collect statically through REA.** `inspect_android_package` supplies
    manifest facts (package name, version, SDK levels, permissions); component
    declarations (activities, services, receivers, providers, intent filters,
@@ -405,6 +407,14 @@ For the combined server, change the script to
 `dist/server/combined-main.js`. The combined server waits for REA, verifies
 required contracts, and refuses to start on an incompatible or colliding
 catalog.
+
+## OpenCode skill
+
+The repository ships an OpenCode skill at `.opencode/skills/nexrea/SKILL.md`
+(skill ID `nexrea`). Copy it into `~/.config/opencode/skills/nexrea/SKILL.md`
+for global use, or keep it in a project's `.opencode/skills/` directory, so a
+coding agent knows the prerequisites, recommended tool flow, evidence rules
+and common failures when asked to statically inspect an APK.
 
 ## Tool catalog
 

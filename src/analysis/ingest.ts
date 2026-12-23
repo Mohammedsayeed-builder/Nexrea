@@ -147,6 +147,34 @@ export function outcomeError(outcome: ReaCallOutcome, required: boolean): Reader
   });
 }
 
+const stripCapturedOutput = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(stripCapturedOutput);
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([key]) => key !== "captured_output")
+        .map(([key, item]) => [key, stripCapturedOutput(item)]),
+    );
+  }
+  return value;
+};
+
+const boundedDiagnosticDetails = (
+  details: Record<string, unknown>,
+): Record<string, unknown> => {
+  const raw = JSON.stringify(details);
+  if (raw !== undefined && raw.length <= 8_000) return details;
+  // Provider stderr/stdout can dwarf the actual reason; keep structured
+  // diagnostics and drop captured output when details exceed the cap.
+  const slim = stripCapturedOutput(details) as Record<string, unknown>;
+  const trimmed = JSON.stringify(slim);
+  if (trimmed !== undefined && trimmed.length <= 8_000) return slim;
+  return {
+    note: "Diagnostic details were bounded; captured provider output omitted.",
+    preview: (trimmed ?? "").slice(0, 8_000),
+  };
+};
+
 export function diagnosticFromError(
   error: ReaderError,
   tool: string | null,
@@ -157,6 +185,9 @@ export function diagnosticFromError(
     tool,
     retryable: error.retryable,
     remediation: error.remediation?.action ?? null,
+    ...(Object.keys(error.details).length > 0
+      ? { details: boundedDiagnosticDetails(error.details) }
+      : {}),
   };
 }
 

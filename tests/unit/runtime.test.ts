@@ -174,4 +174,23 @@ describe("callReaderTool", () => {
     await Promise.resolve();
     expect(withoutToken.sendNotification).not.toHaveBeenCalled();
   });
+
+  it("reports omitted top-level keys when bounding a large response", async () => {
+    const payload = {
+      analysis_id: "nexrea_0123456789abcdef0123456789abcdef",
+      big_text: "x".repeat(40_000),
+      small: "ok",
+    };
+    const result = await callReaderTool(
+      readerTool({ handler: async () => payload }),
+      {},
+      context(),
+      2_000,
+    );
+    const bounded = result.structuredContent as Record<string, unknown>;
+    const meta = bounded._output_bounded as Record<string, unknown>;
+    expect(bounded.analysis_id).toBe(payload.analysis_id);
+    expect(meta.omitted_keys).toContain("big_text");
+    expect(bounded.big_text).toBeUndefined();
+  });
 });

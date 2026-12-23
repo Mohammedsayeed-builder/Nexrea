@@ -279,8 +279,8 @@ fi
 command -v node >/dev/null 2>&1 || fail "Node.js 22+ is required. Install it from https://nodejs.org or your package manager."
 NODE_BIN="$(command -v node)"
 NODE_VERSION="$("$NODE_BIN" -p 'process.versions.node')"
-NODE_MAJOR="${NODE_VERSION%%.*}"
-[ "$NODE_MAJOR" -ge 22 ] || fail "Node.js 22+ is required; found $NODE_VERSION at $NODE_BIN."
+"$NODE_BIN" -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (!(major > 22 || (major === 22 && minor >= 12))) process.exit(1)' \
+  || fail "Node.js 22.12+ is required; found $NODE_VERSION at $NODE_BIN."
 
 NPM_BIN="$(command -v npm 2>/dev/null || true)"
 if [ -z "$NPM_BIN" ]; then

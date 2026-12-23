@@ -301,7 +301,6 @@ function printConfig(which) {
           [SERVER_KEY]: {
             type: "local",
             command: [nodePath, serverPath],
-            enabled: true,
             ...(Object.keys(mcpEnv()).length > 0 ? { environment: mcpEnv() } : {}),
           },
         },
@@ -349,6 +348,12 @@ function doctor() {
   console.log(`State:  ${process.env.NEXREA_STATE_DIR ?? join(homedir(), ".local", "state", "nexrea")}`);
   const core = checks.filter((item) =>
     ["node >= 22", "server build", "REA dependency"].includes(item.name),
+  );
+  const analysisReady = checks
+    .filter((item) => ["JADX jar (REA_JADX_MCP_JAR)", "Java"].includes(item.name))
+    .every((item) => item.ok);
+  console.log(
+    `\nAPK analysis readiness: ${analysisReady ? "ready" : "NOT READY (nexrea_analyze will fail with REA_PROVIDER_UNAVAILABLE until REA_JADX_MCP_JAR and Java are available)"}`,
   );
   if (!core.every((item) => item.ok)) process.exitCode = 1;
 }

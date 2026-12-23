@@ -141,13 +141,24 @@ const boundedResult = (payload: unknown, maxChars: number): CallToolResult => {
   };
 
   const trimmed: Record<string, unknown> = {};
-  const perKeyBudget = Math.max(600, Math.floor((maxChars - 1_500) / Math.max(1, Object.keys(structured).length)));
+  const keys = Object.keys(structured);
+  const perKeyBudget = Math.max(600, Math.floor((maxChars - 1_500) / Math.max(1, keys.length)));
+  const omittedKeys: string[] = [];
+  let used = 0;
   for (const [key, value] of Object.entries(structured)) {
-    trimmed[key] = summarize(value, perKeyBudget);
+    const summarized = summarize(value, perKeyBudget);
+    const length = (JSON.stringify(summarized) ?? "").length;
+    if (used + length > maxChars - 1_500) {
+      omittedKeys.push(key);
+      continue;
+    }
+    trimmed[key] = summarized;
+    used += length;
   }
   trimmed._output_bounded = {
     original_chars: text.length,
     max_chars: maxChars,
+    ...(omittedKeys.length > 0 ? { omitted_keys: omittedKeys } : {}),
     note: "This response exceeded NEXREA_MAX_OUTPUT_CHARS and was bounded. Large values were truncated or summarized; scalar fields such as analysis_id and report_path are preserved. Request smaller pages, narrow filters, or read the persisted report path where present.",
   };
   text = JSON.stringify(trimmed);

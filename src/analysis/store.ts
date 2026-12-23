@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config, type ReaderConfig } from "../config.js";
 import { ReaderError, errorMessage } from "../errors.js";
@@ -6,9 +6,15 @@ import type { AnalysisRecord } from "./types.js";
 
 const ANALYSIS_ID = /^nexrea_[0-9a-f]{32}$/u;
 
+interface CachedRecord {
+  readonly record: AnalysisRecord;
+  readonly size: number;
+  readonly mtimeMs: number;
+}
+
 export class AnalysisStore {
   readonly #config: ReaderConfig;
-  readonly #memory = new Map<string, AnalysisRecord>();
+  readonly #memory = new Map<string, CachedRecord>();
 
   constructor(options: { config?: ReaderConfig } = {}) {
     this.#config = options.config ?? config;
@@ -27,13 +33,18 @@ export class AnalysisStore {
     if (!ANALYSIS_ID.test(record.analysis_id)) {
       throw new ReaderError("READER_STATE_ERROR", "Invalid reader analysis id.");
     }
-    this.#memory.set(record.analysis_id, record);
     await this.ensureDirectories();
     const path = join(this.#config.stateDir, `${record.analysis_id}.json`);
     const temporary = `${path}.tmp-${process.pid}`;
     try {
       await writeFile(temporary, JSON.stringify(record), { mode: 0o600 });
       await rename(temporary, path);
+      const info = await stat(path);
+      this.#memory.set(record.analysis_id, {
+        record,
+        size: info.size,
+        mtimeMs: info.mtimeMs,
+      });
     } catch (error) {
       throw new ReaderError(
         "READER_STATE_ERROR",
@@ -56,15 +67,30 @@ export class AnalysisStore {
       );
     }
     const cached = this.#memory.get(analysisId);
-    if (cached !== undefined) return cached;
     const path = join(this.#config.stateDir, `${analysisId}.json`);
+    if (cached !== undefined) {
+      try {
+        const info = await stat(path);
+        if (info.size === cached.size && info.mtimeMs === cached.mtimeMs) {
+          return cached.record;
+        }
+      } catch {
+        // The file disappeared; fall through to the not-found path below.
+      }
+      this.#memory.delete(analysisId);
+    }
     try {
       const raw = await readFile(path, "utf8");
       const parsed = JSON.parse(raw) as AnalysisRecord;
       if (parsed.analysis_id !== analysisId) {
         throw new Error("analysis id mismatch");
       }
-      this.#memory.set(analysisId, parsed);
+      const info = await stat(path);
+      this.#memory.set(analysisId, {
+        record: parsed,
+        size: info.size,
+        mtimeMs: info.mtimeMs,
+      });
       return parsed;
     } catch (error) {
       throw new ReaderError(

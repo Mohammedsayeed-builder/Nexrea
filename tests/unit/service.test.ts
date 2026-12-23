@@ -6,7 +6,9 @@ import { ReaderService } from "../../src/analysis/orchestrator.js";
 import { AnalysisStore } from "../../src/analysis/store.js";
 import type { ClassInspection, Finding } from "../../src/analysis/types.js";
 import type { ReaderConfig } from "../../src/config.js";
+import type { ReaCatalog, ReaMcpClient } from "../../src/rea/client.js";
 import { component, record } from "./fixtures.js";
+import { loadEvidence, outcomeFor } from "./helpers.js";
 
 const directories: string[] = [];
 
@@ -281,5 +283,39 @@ describe("ReaderService read APIs", () => {
     expect(json.report_path).toBe(join(config.reportsDir, `${id}.json`));
     expect(json.report_sha256).toMatch(/^[0-9a-f]{64}$/u);
     expect((await stat(json.report_path as string)).mode & 0o777).toBe(0o600);
+  });
+
+  it("keeps a completed analysis status after on-demand enrichment", async () => {
+    const { config, store, id } = await setup();
+    const catalog: ReaCatalog = {
+      server: { name: "rea", version: "7.1.0" },
+      protocol_version: null,
+      tools: [
+        ["inspect_android_package", ["path"]],
+        ["search_android_classes", ["path", "query"]],
+        ["inspect_android_class", ["path", "class_name"]],
+        ["inspect_android_method", ["path", "class_name", "method_name"]],
+        ["trace_android_references", ["path", "class_name"]],
+      ].map(([name, required]) => ({
+        name: name as string,
+        inputSchema: {
+          type: "object",
+          properties: Object.fromEntries((required as string[]).map((key) => [key, { type: "string" }])),
+        },
+      })),
+      tool_count: 5,
+      schema_fingerprints: {},
+      listed_at: new Date().toISOString(),
+      pages: 1,
+    };
+    const client = {
+      config: { reaEnv: {} },
+      ensureConnected: async () => catalog,
+      callTool: async () => outcomeFor(loadEvidence("class-search.json"), "search_android_classes"),
+    } as unknown as ReaMcpClient;
+    const serviceWithClient = new ReaderService({ config, store, client });
+    await serviceWithClient.search(id, "MainActivity");
+    expect((await serviceWithClient.summary(id)).status).toBe("complete");
+    expect((await store.get(id)).status).toBe("complete");
   });
 });

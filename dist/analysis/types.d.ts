@@ -258,6 +258,7 @@ export interface ReaderDiagnostic {
     readonly tool: string | null;
     readonly retryable: boolean;
     readonly remediation: string | null;
+    readonly details?: Record<string, unknown>;
 }
 export interface ApkIdentity {
     readonly caller_path: string;

@@ -41,16 +41,21 @@ when the client is allowed to use that broader upstream surface.
 
 ## Fail-closed behavior
 
-- Combined startup verifies REA identity, required tool contracts, schema
-  compatibility and catalog fingerprints. Incompatible servers do not start.
+- Combined startup verifies REA identity, required tool contracts and schema
+  compatibility, and computes catalog/schema fingerprints for `nexrea_capabilities`.
+  Fingerprints are reported but not pinned against a fixed expected value.
+  Incompatible required contracts do not start.
 - Reader/upstream tool-name collisions abort combined startup rather than
   shadowing an upstream tool.
 - Missing required providers (for example a missing JADX JAR) produce a
   structured `REA_PROVIDER_UNAVAILABLE` failure; analysis is not silently
   downgraded to guessed output.
-- Every APK path must be absolute, end in `.apk`, exist, and parse as a ZIP.
-  Relative paths, non-APK extensions, missing files and non-ZIP contents are
-  rejected before analysis.
+- Every APK path must be absolute, end in `.apk`, exist, be a regular file of
+  at most 4 GiB, and begin with a ZIP local-file or end-of-central-directory
+  signature; its SHA-256 is computed before analysis. Relative paths, non-APK
+  extensions, missing files and non-ZIP magic are rejected before analysis.
+  Full ZIP central-directory parsing is delegated to the upstream REA/JADX
+  provider, not performed by the admission check.
 - Evidence references that do not resolve are reported in `integrity`; they are
   never invented or silently dropped.
 

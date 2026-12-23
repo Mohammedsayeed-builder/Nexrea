@@ -459,6 +459,30 @@ describe("outcome error mapping", () => {
       remediation: "Retry with a narrower view.",
     });
   });
+
+  it("preserves bounded upstream diagnostic details while dropping captured output", () => {
+    const error = new ReaderError(
+      "REA_ANALYSIS_PARTIAL",
+      "provider failed",
+      {
+        details: {
+          upstream_details: {
+            diagnostics: { reason: "ZIP source identity changed: /tmp/target.apk" },
+            captured_output: { stderr: "x".repeat(20_000) },
+          },
+        },
+        remediation: "Inspect upstream diagnostics.",
+      },
+    );
+    const diagnostic = diagnosticFromError(error, "inspect_android_jni_bindings");
+    expect(diagnostic.details).toMatchObject({
+      upstream_details: {
+        diagnostics: { reason: "ZIP source identity changed: /tmp/target.apk" },
+      },
+    });
+    expect(JSON.stringify(diagnostic)).not.toContain("captured_output");
+    expect(JSON.stringify(diagnostic).length).toBeLessThan(10_000);
+  });
 });
 
 describe("sourceSnippetHasUrl", () => {
